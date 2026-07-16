@@ -87,6 +87,7 @@ function scaffoldFiles(
     scripts: {
       dev: "ionic dev",
       build: "ionic build",
+      start: "node .ionic/dist/server.mjs",
       test: "ionic test",
       lint: "ionic lint",
       doctor: "ionic doctor",
@@ -96,6 +97,7 @@ function scaffoldFiles(
       "@ionicfw/signals": specFor("signals"),
       "@ionicfw/router": specFor("router"),
       "@ionicfw/server": specFor("server"),
+      "@ionicfw/compiler": specFor("compiler"),
     },
     devDependencies: {
       "@ionicfw/cli": specFor("cli"),
@@ -133,6 +135,10 @@ Scaffolded with IONIC Framework CLI.
 pnpm install
 # or: ionic install
 ionic doctor
+ionic build
+node .ionic/dist/server.mjs
+# or during development:
+ionic dev
 \`\`\`
 
 > \`ionic dev\` is **not available yet** — it needs the compiler (Phase 3) and HTTP listener. See the framework [ROADMAP.md](https://github.com/IONIC-FRAMEWORK/framework/blob/main/ROADMAP.md).
@@ -293,9 +299,8 @@ export const createCommand: CommandDefinition = {
     ctx.logger.plain(`  cd ${name}`);
     ctx.logger.plain("  pnpm install          # or: ionic install");
     ctx.logger.plain("  ionic doctor");
-    ctx.logger.plain(
-      "  ionic doctor && ionic dev   # opens http://localhost:3000",
-    );
+    ctx.logger.plain("  ionic build && node .ionic/dist/server.mjs");
+    ctx.logger.plain("  # or: ionic dev");
 
     return {
       exitCode: 0,

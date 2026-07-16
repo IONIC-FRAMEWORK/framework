@@ -28,3 +28,11 @@ export type {
 } from "./pipeline.js";
 
 export { createCompilerPipeline, defaultOptimizationFlags } from "./pipeline.js";
+
+export type {
+  BuildAppOptions,
+  BuildAppResult,
+  BuildRouteInput,
+  BuiltRoute,
+} from "./build-app.js";
+export { buildApp } from "./build-app.js";

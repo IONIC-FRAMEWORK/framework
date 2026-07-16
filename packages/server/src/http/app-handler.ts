@@ -51,6 +51,11 @@ function createDefaultImporter(appDir: string) {
     },
   });
   return async (absoluteFile: string): Promise<RouteModuleExports> => {
+    // Production builds emit .js — use native ESM import.
+    if (/\.m?js$/i.test(absoluteFile)) {
+      const mod = await import(pathToFileURL(absoluteFile).href);
+      return mod as RouteModuleExports;
+    }
     const mod = await jiti.import(absoluteFile);
     return mod as RouteModuleExports;
   };

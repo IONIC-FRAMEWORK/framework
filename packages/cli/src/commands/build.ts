@@ -1,5 +1,5 @@
 import { createDiagnostic } from "@ionicfw/shared";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { CommandDefinition, CliResult } from "../core/types.js";
@@ -18,9 +18,44 @@ async function importRouter(cwd: string) {
   }>;
 }
 
+async function importCompiler(cwd: string) {
+  const file = join(
+    cwd,
+    "node_modules",
+    "@ionicfw",
+    "compiler",
+    "dist",
+    "index.js",
+  );
+  if (!existsSync(file)) {
+    throw new Error(
+      "Cannot find @ionicfw/compiler — add it to dependencies and run ionic install.",
+    );
+  }
+  return import(pathToFileURL(file).href) as Promise<{
+    buildApp: (opts: {
+      projectRoot: string;
+      appDir: string;
+      outDir?: string;
+      routes: readonly { path: string; file: string; score?: number }[];
+      minify?: boolean;
+      port?: number;
+      hostname?: string;
+    }) => Promise<
+      | { ok: true; value: {
+          outDir: string;
+          routes: readonly unknown[];
+          serverEntry: string;
+          manifestPath: string;
+          buildId: string;
+        } }
+      | { ok: false; error: Error }
+    >;
+  }>;
+}
+
 /**
- * Production build orchestrator.
- * Emits route manifest today; full client/SSR emit lands with @ionicfw/compiler.
+ * Production build — transpile app/ + emit Node SSR server via @ionicfw/compiler.
  */
 export const buildCommand: CommandDefinition = {
   name: "build",
@@ -49,9 +84,6 @@ export const buildCommand: CommandDefinition = {
       config: ctx.config,
     });
 
-    const outDir = join(ctx.cwd, ".ionic", "dist");
-    mkdirSync(outDir, { recursive: true });
-
     let routes: { path: string; file: string; score: number }[] = [];
     try {
       const router = await importRouter(ctx.cwd);
@@ -72,18 +104,69 @@ export const buildCommand: CommandDefinition = {
       return { exitCode: 1, diagnostics: ctx.diagnostics };
     }
 
-    const manifest = {
-      version: 1,
+    if (routes.length === 0) {
+      ctx.addDiagnostic(
+        createDiagnostic({
+          code: "IONIC_CLI_BUILD04",
+          severity: "error",
+          message: "No routes found under app/",
+          hint: "Add app/index.ts (or app/page.tsx) exporting a default page component.",
+        }),
+      );
+      return { exitCode: 1, diagnostics: ctx.diagnostics };
+    }
+
+    let compiler;
+    try {
+      compiler = await importCompiler(ctx.cwd);
+    } catch (err) {
+      ctx.addDiagnostic(
+        createDiagnostic({
+          code: "IONIC_CLI_BUILD05",
+          severity: "error",
+          message: err instanceof Error ? err.message : String(err),
+          hint: "Add \"@ionicfw/compiler\": \"workspace:*\" (or file link) and run ionic install.",
+        }),
+      );
+      return { exitCode: 1, diagnostics: ctx.diagnostics };
+    }
+
+    const outDir = join(ctx.cwd, ".ionic", "dist");
+    const result = await compiler.buildApp({
+      projectRoot: ctx.cwd,
+      appDir,
+      outDir,
       routes,
-      assets: { clientEntry: "", css: [] as string[], publicBase: "/" },
-      hydration: { nodes: {} as Record<string, unknown> },
-      buildId: `dev-${Date.now()}`,
-      status: "routes-ready",
-      note: "Client/SSR emit awaits @ionicfw/compiler Phase 3. Use `ionic dev` for SSR today.",
-    };
+      minify: false,
+      port: ctx.config.server.port,
+      hostname: ctx.config.server.hostname === "localhost"
+        ? "0.0.0.0"
+        : ctx.config.server.hostname,
+    });
+
+    if (!result.ok) {
+      ctx.addDiagnostic(
+        createDiagnostic({
+          code: "IONIC_CLI_BUILD06",
+          severity: "error",
+          message: result.error.message,
+          hint: "Fix TypeScript errors in app/ and retry.",
+        }),
+      );
+      return { exitCode: 1, diagnostics: ctx.diagnostics };
+    }
+
+    // Convenience start script pointer
     writeFileSync(
-      join(outDir, "app.manifest.json"),
-      `${JSON.stringify(manifest, null, 2)}\n`,
+      join(outDir, "README.txt"),
+      `IONIC production build (${result.value.buildId})
+
+Start:
+  node .ionic/dist/server.mjs
+
+Or from package.json:
+  pnpm start
+`,
       "utf8",
     );
 
@@ -93,17 +176,11 @@ export const buildCommand: CommandDefinition = {
       config: ctx.config,
     });
 
-    ctx.logger.success(`Built route manifest → ${join(outDir, "app.manifest.json")}`);
-    ctx.logger.info(`Discovered ${routes.length} route(s). Run \`ionic dev\` to serve with SSR.`);
-    ctx.addDiagnostic(
-      createDiagnostic({
-        code: "IONIC_CLI_BUILD02",
-        severity: "warning",
-        message:
-          "Client bundle emit is not available yet — @ionicfw/compiler Phase 3. Route manifest was written.",
-        hint: "Use `ionic dev` for local SSR until the compiler lands.",
-      }),
+    ctx.logger.success(`Production build → ${result.value.outDir}`);
+    ctx.logger.info(
+      `${result.value.routes.length} route(s) · server ${result.value.serverEntry}`,
     );
+    ctx.logger.info("Start with: node .ionic/dist/server.mjs");
 
     return { exitCode: 0, diagnostics: ctx.diagnostics };
   },
