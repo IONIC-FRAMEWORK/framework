@@ -6,6 +6,7 @@ import { testCommand, lintCommand } from "./test-lint.js";
 import { doctorCommand } from "./doctor.js";
 import { deployCommand } from "./deploy.js";
 import { upgradeCommand } from "./upgrade.js";
+import { benchmarkCommand } from "./benchmark.js";
 
 export function createDefaultRegistry() {
   return createRegistry([
@@ -17,6 +18,7 @@ export function createDefaultRegistry() {
     doctorCommand,
     deployCommand,
     upgradeCommand,
+    benchmarkCommand,
   ]);
 }
 
@@ -29,4 +31,5 @@ export {
   doctorCommand,
   deployCommand,
   upgradeCommand,
+  benchmarkCommand,
 };

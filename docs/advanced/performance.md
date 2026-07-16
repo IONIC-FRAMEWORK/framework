@@ -12,4 +12,14 @@ Targets and levers: [architecture/performance.md](../architecture/performance.md
 
 ## Measurement
 
+Framework harness (honest, reproducible):
+
+```bash
+pnpm build
+pnpm bench
+# or: ionic benchmark
+```
+
+See [benchmarks/README.md](../../benchmarks/README.md) for metrics, flags (`--json`, `--case`, `--compare`), and comparison notes.
+
 Package benches: `pnpm --filter @ionicfw/signals|router|runtime|server bench`

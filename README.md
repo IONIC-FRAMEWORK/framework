@@ -42,8 +42,11 @@ See the documentation: **[docs/README.md](docs/README.md)** · [Quick start](doc
 pnpm install
 pnpm typecheck
 pnpm build
+pnpm bench
 pnpm verify:phase1
 ```
+
+Benchmarks: [benchmarks/README.md](benchmarks/README.md) · `ionic benchmark`
 
 See [docs/roadmap.md](docs/roadmap.md) for the gated 12-phase plan and [docs/architecture/MASTER.md](docs/architecture/MASTER.md) for the complete architecture lock.
 

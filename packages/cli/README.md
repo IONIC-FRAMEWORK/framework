@@ -34,6 +34,7 @@ ionic dev
 | `lint` | Runs project lint script / eslint |
 | `deploy` | Deploy target selection (awaits adapters) |
 | `upgrade` | Reports `@ionicfw/*` upgrade status |
+| `benchmark` | Run monorepo performance harness (`benchmarks/run.mjs`) |
 
 ## Docs
 

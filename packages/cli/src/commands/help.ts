@@ -20,6 +20,7 @@ export function getCliHelp(registry?: CommandRegistry): string {
       "  deploy    Deploy to a target",
       "  doctor    Diagnose environment issues",
       "  upgrade   Upgrade framework packages",
+      "  benchmark Run framework performance benchmarks",
     );
   } else {
     const width = Math.max(...commands.map((c) => c.name.length));

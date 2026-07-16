@@ -10,6 +10,7 @@ const COMMANDS = new Set<CliCommandName>([
   "deploy",
   "doctor",
   "upgrade",
+  "benchmark",
   "help",
 ]);
 
