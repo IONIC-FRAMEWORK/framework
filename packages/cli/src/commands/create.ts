@@ -17,6 +17,12 @@ function findFrameworkRoot(start: string): string | null {
   return null;
 }
 
+function isPathInside(child: string, parent: string): boolean {
+  const c = resolve(child).toLowerCase();
+  const p = resolve(parent).toLowerCase();
+  return c === p || c.startsWith(`${p}\\`) || c.startsWith(`${p}/`);
+}
+
 /**
  * Apps are not workspace members. Prefer file: links into a local checkout;
  * otherwise semver (npm publish not available yet).
@@ -158,7 +164,7 @@ function writeTree(root: string, files: Record<string, string>): void {
 export const createCommand: CommandDefinition = {
   name: "create",
   description: "Scaffold a new IONIC application",
-  usage: "ionic create [name]",
+  usage: "ionic create [name] [--force]",
   async run(ctx): Promise<CliResult> {
     let name =
       ctx.positional[0] ??
@@ -205,14 +211,28 @@ export const createCommand: CommandDefinition = {
     }
 
     const frameworkRoot = findFrameworkRoot(ctx.cwd);
-    if (frameworkRoot && target.startsWith(frameworkRoot)) {
+    const force = ctx.flags["force"] === true;
+    if (frameworkRoot && isPathInside(target, frameworkRoot) && !force) {
+      const outside = resolve(frameworkRoot, "..");
+      ctx.addDiagnostic(
+        createDiagnostic({
+          code: "IONIC_CLI_CREATE03",
+          severity: "error",
+          message:
+            "Refusing to scaffold inside the framework monorepo (pnpm will attach to the workspace).",
+          hint: `cd "${outside}" then run: ionic create ${name}\nOr pass --force to override (not recommended).`,
+          fixes: [{ title: "Create outside the repo", fixId: "create-outside" }],
+        }),
+      );
+      return { exitCode: 1, diagnostics: ctx.diagnostics };
+    }
+    if (frameworkRoot && isPathInside(target, frameworkRoot) && force) {
       ctx.addDiagnostic(
         createDiagnostic({
           code: "IONIC_CLI_CREATE03",
           severity: "warning",
-          message:
-            "Scaffolding inside the framework monorepo — prefer a folder outside the repo for apps.",
-          hint: `Example: cd "${resolve(frameworkRoot, "..")}" then ionic create ${name}`,
+          message: "Scaffolding inside the framework monorepo (--force).",
+          hint: "pnpm install from this app may still use the parent workspace.",
         }),
       );
     }

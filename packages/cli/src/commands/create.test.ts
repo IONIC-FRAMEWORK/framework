@@ -84,6 +84,20 @@ describe("ionic create + doctor", () => {
     );
   });
 
+  it("refuses create inside the framework monorepo without --force", async () => {
+    // This test file lives under packages/cli — walk up to monorepo root
+    const frameworkRoot = join(import.meta.dirname, "..", "..", "..", "..");
+    const result = await runCli({
+      argv: ["create", "should-not-land", "--yes", "--quiet"],
+      cwd: frameworkRoot,
+      registry: createDefaultRegistry(),
+    });
+    expect(result.exitCode).toBe(1);
+    expect(result.diagnostics.some((d) => d.code === "IONIC_CLI_CREATE03")).toBe(
+      true,
+    );
+  });
+
   it("prints help with exit 0", async () => {
     const result = await runCli({
       argv: ["--help"],
