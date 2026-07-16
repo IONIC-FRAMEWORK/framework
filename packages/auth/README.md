@@ -1,18 +1,43 @@
 # @ionicfw/auth
 
-Built-in auth: Google, GitHub, Discord, email, JWT/sessions, roles, permissions.
+Modular, provider-based authentication for IONIC Framework.
 
-## Status
+> **Status:** Phase 9 **scaffold only**. No OAuth SDKs, password hashing, or database wiring yet. Mutating APIs throw `IonicError` (`IONIC_AUTH_NOT_IMPLEMENTED`).
 
-Phase 9 — public API contract stubbed in Phase 1.
+## Install
 
-## Dependencies
+```bash
+pnpm add @ionicfw/auth
+```
 
-server, shared
+## Future API
+
+```ts
+import { auth, createAuth } from "@ionicfw/auth";
+
+await auth.login({ email: "luka@example.com", password: "…" });
+
+auth.user();
+auth.hasRole("admin");
+await auth.logout();
+```
+
+Today `login` / `logout` throw; `user()` returns `null`.
+
+## Architecture
+
+- Provider system (email + OAuth stubs)
+- Session + JWT contracts
+- RBAC helpers (`hasRole` / `hasPermission`)
+- Temporary memory storage interfaces (no DB)
+- Server middleware hooks
+
+See [docs/SECURITY.md](./docs/SECURITY.md) for security defaults.
 
 ## Docs
 
 - [Architecture](./docs/ARCHITECTURE.md)
-- [API Reference](./docs/API.md)
+- [API](./docs/API.md)
 - [Examples](./docs/EXAMPLES.md)
-- [Best Practices](./docs/BEST_PRACTICES.md)
+- [Best practices](./docs/BEST_PRACTICES.md)
+- [Security](./docs/SECURITY.md)

@@ -1,7 +1,21 @@
-# Best Practices — @ionicfw/auth
+# Best practices — @ionicfw/auth
 
-1. Import only from `@ionicfw/auth` — never deep-import internals.
-2. Treat Phase 1 stubs as contracts; do not rely on throw messages in production.
-3. Prefer zero-config conventions documented in framework architecture docs.
-4. Keep new APIs tree-shakeable and dependency-light.
-5. When implementing Phase 9, add tests before expanding the public surface.
+## Enforce RBAC on the server
+
+Never rely on client-only `hasRole` checks. Use middleware + handler checks after `RequestContext.user` is set.
+
+## Prefer sessions for browsers
+
+Default strategy is `session` with httpOnly cookies. Use JWT for APIs/mobile with short TTL.
+
+## Allowlist OAuth redirects
+
+When OAuth lands, reject unknown `redirect_uri` values (open-redirect prevention).
+
+## No secrets in client code
+
+`secret`, client IDs for confidential flows, and credential stores stay server-only.
+
+## Do not fake persistence
+
+Scaffold storage throws on purpose — wait for Phase 9 rather than shipping insecure in-memory auth in production.
