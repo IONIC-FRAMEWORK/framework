@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync, existsSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { createDiagnostic } from "@ionicfw/shared";
 import type { CommandDefinition, CliResult } from "../core/types.js";
 import { text } from "../prompts/prompt.js";
@@ -17,6 +18,16 @@ function findFrameworkRoot(start: string): string | null {
   return null;
 }
 
+/** Resolve monorepo from this CLI build (npm link / file: install). */
+function findFrameworkRootFromCli(): string | null {
+  try {
+    const here = dirname(fileURLToPath(import.meta.url));
+    return findFrameworkRoot(here);
+  } catch {
+    return null;
+  }
+}
+
 function isPathInside(child: string, parent: string): boolean {
   const c = resolve(child).toLowerCase();
   const p = resolve(parent).toLowerCase();
@@ -24,48 +35,61 @@ function isPathInside(child: string, parent: string): boolean {
 }
 
 /**
- * Apps are not workspace members. Prefer file: links into a local checkout;
- * otherwise semver (npm publish not available yet).
+ * Prefer a local checkout via an app-local pnpm workspace that includes
+ * `packages/*` from the framework monorepo (so nested workspace:* deps resolve).
+ * Semver only after packages are published to npm.
  */
 function resolveDepSpec(
   projectRoot: string,
   searchFrom: string,
-): { kind: "file" | "semver"; specFor: (pkg: string) => string; note: string } {
-  const frameworkRoot = findFrameworkRoot(searchFrom) ?? findFrameworkRoot(projectRoot);
+): {
+  kind: "workspace" | "semver";
+  specFor: (pkg: string) => string;
+  note: string;
+  packagesGlob: string | null;
+} {
+  const frameworkRoot =
+    findFrameworkRoot(searchFrom) ??
+    findFrameworkRoot(projectRoot) ??
+    findFrameworkRootFromCli();
+
   if (frameworkRoot) {
     const toPackages = relative(projectRoot, join(frameworkRoot, "packages")).replace(
       /\\/g,
       "/",
     );
     return {
-      kind: "file",
-      specFor: (pkg) => `file:${toPackages}/${pkg}`,
-      note: `Linked to local checkout via file: (${toPackages}/…)`,
+      kind: "workspace",
+      packagesGlob: `${toPackages}/*`,
+      specFor: () => "workspace:*",
+      note: `Using local framework workspace (${toPackages}/*)`,
     };
   }
   return {
     kind: "semver",
+    packagesGlob: null,
     specFor: () => "^0.1.0",
-    note: "@ionicfw/* is not on npm yet — install will fail until you link a local checkout or packages are published.",
+    note: "@ionicfw/* is not on npm yet — need a local framework checkout linked to this CLI.",
   };
 }
 
 function scaffoldFiles(
   projectName: string,
   specFor: (pkg: string) => string,
+  packagesGlob: string | null,
 ): Record<string, string> {
   const pkg = {
     name: projectName,
     version: "0.1.0",
     private: true,
     type: "module",
+    packageManager: "pnpm@9.15.0",
     scripts: {
       dev: "ionic dev",
       build: "ionic build",
       test: "ionic test",
       lint: "ionic lint",
       doctor: "ionic doctor",
-      install: "ionic install",
     },
     dependencies: {
       "@ionicfw/runtime": specFor("runtime"),
@@ -81,7 +105,7 @@ function scaffoldFiles(
     },
   };
 
-  return {
+  const files: Record<string, string> = {
     "package.json": `${JSON.stringify(pkg, null, 2)}\n`,
     "tsconfig.json": `${JSON.stringify(
       {
@@ -151,6 +175,15 @@ export default function Page() {
       2,
     )}\n`,
   };
+
+  if (packagesGlob) {
+    // Quote path so spaces (e.g. "IONIC Framework") stay valid YAML
+    files["pnpm-workspace.yaml"] = `packages:\n  - "."\n  - ${JSON.stringify(packagesGlob)}\n`;
+    // pnpm 10+ may block transitive build scripts; allow for local app scaffolds
+    files[".npmrc"] = "dangerouslyAllowAllBuilds=true\n";
+  }
+
+  return files;
 }
 
 function writeTree(root: string, files: Record<string, string>): void {
@@ -238,9 +271,22 @@ export const createCommand: CommandDefinition = {
     }
 
     const deps = resolveDepSpec(target, ctx.cwd);
+    if (deps.kind === "semver") {
+      ctx.addDiagnostic(
+        createDiagnostic({
+          code: "IONIC_CLI_CREATE04",
+          severity: "error",
+          message:
+            "Cannot scaffold installable deps — @ionicfw/* is not on npm and no local framework checkout was found.",
+          hint: "From a clone: cd packages/cli && pnpm build && npm link — then re-run ionic create outside the monorepo.",
+        }),
+      );
+      return { exitCode: 1, diagnostics: ctx.diagnostics };
+    }
+
     ctx.logger.info(`Creating project in ${target}`);
     mkdirSync(target, { recursive: true });
-    writeTree(target, scaffoldFiles(name, deps.specFor));
+    writeTree(target, scaffoldFiles(name, deps.specFor, deps.packagesGlob));
 
     ctx.logger.success(`Created ${name}`);
     ctx.logger.info(deps.note);

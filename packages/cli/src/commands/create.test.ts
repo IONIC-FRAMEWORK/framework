@@ -35,10 +35,9 @@ describe("ionic create + doctor", () => {
       dependencies?: Record<string, string>;
     };
     expect(pkg.name).toBe("demo-app");
-    const runtimeDep = pkg.dependencies?.["@ionicfw/runtime"];
-    expect(
-      runtimeDep === "^0.1.0" || (typeof runtimeDep === "string" && runtimeDep.startsWith("file:")),
-    ).toBe(true);
+    // CLI package lives in the monorepo → workspace:* + local pnpm-workspace.yaml
+    expect(pkg.dependencies?.["@ionicfw/runtime"]).toBe("workspace:*");
+    expect(existsSync(join(appRoot, "pnpm-workspace.yaml"))).toBe(true);
 
     const doctorResult = await runCli({
       argv: ["doctor", "--quiet"],
