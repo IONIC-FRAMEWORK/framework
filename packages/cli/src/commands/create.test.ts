@@ -32,8 +32,13 @@ describe("ionic create + doctor", () => {
 
     const pkg = JSON.parse(readFileSync(join(appRoot, "package.json"), "utf8")) as {
       name: string;
+      dependencies?: Record<string, string>;
     };
     expect(pkg.name).toBe("demo-app");
+    const runtimeDep = pkg.dependencies?.["@ionicfw/runtime"];
+    expect(
+      runtimeDep === "^0.1.0" || (typeof runtimeDep === "string" && runtimeDep.startsWith("file:")),
+    ).toBe(true);
 
     const doctorResult = await runCli({
       argv: ["doctor", "--quiet"],

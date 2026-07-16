@@ -15,6 +15,7 @@ export type CliCommandName =
   | "doctor"
   | "upgrade"
   | "benchmark"
+  | "install"
   | "help";
 
 /** @deprecated Use CliCommandName */

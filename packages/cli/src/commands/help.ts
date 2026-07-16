@@ -13,6 +13,7 @@ export function getCliHelp(registry?: CommandRegistry): string {
   if (commands.length === 0) {
     lines.push(
       "  create    Scaffold a new project",
+      "  install   Install project dependencies",
       "  dev       Start the development server",
       "  build     Build for production",
       "  test      Run tests",

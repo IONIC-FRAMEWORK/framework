@@ -1,25 +1,52 @@
 import { mkdirSync, writeFileSync, existsSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { createDiagnostic } from "@ionicfw/shared";
 import type { CommandDefinition, CliResult } from "../core/types.js";
 import { text } from "../prompts/prompt.js";
 
-function resolveDepVersion(cwd: string): string {
-  let dir = cwd;
-  for (let i = 0; i < 5; i++) {
-    if (existsSync(join(dir, "pnpm-workspace.yaml"))) {
-      return "workspace:*";
-    }
+function findFrameworkRoot(start: string): string | null {
+  let dir = start;
+  for (let i = 0; i < 8; i++) {
+    const ws = join(dir, "pnpm-workspace.yaml");
+    const cliPkg = join(dir, "packages", "cli", "package.json");
+    if (existsSync(ws) && existsSync(cliPkg)) return dir;
     const parent = resolve(dir, "..");
     if (parent === dir) break;
     dir = parent;
   }
-  return "^0.1.0";
+  return null;
+}
+
+/**
+ * Apps are not workspace members. Prefer file: links into a local checkout;
+ * otherwise semver (npm publish not available yet).
+ */
+function resolveDepSpec(
+  projectRoot: string,
+  searchFrom: string,
+): { kind: "file" | "semver"; specFor: (pkg: string) => string; note: string } {
+  const frameworkRoot = findFrameworkRoot(searchFrom) ?? findFrameworkRoot(projectRoot);
+  if (frameworkRoot) {
+    const toPackages = relative(projectRoot, join(frameworkRoot, "packages")).replace(
+      /\\/g,
+      "/",
+    );
+    return {
+      kind: "file",
+      specFor: (pkg) => `file:${toPackages}/${pkg}`,
+      note: `Linked to local checkout via file: (${toPackages}/…)`,
+    };
+  }
+  return {
+    kind: "semver",
+    specFor: () => "^0.1.0",
+    note: "@ionicfw/* is not on npm yet — install will fail until you link a local checkout or packages are published.",
+  };
 }
 
 function scaffoldFiles(
   projectName: string,
-  depVersion: string,
+  specFor: (pkg: string) => string,
 ): Record<string, string> {
   const pkg = {
     name: projectName,
@@ -32,14 +59,15 @@ function scaffoldFiles(
       test: "ionic test",
       lint: "ionic lint",
       doctor: "ionic doctor",
+      install: "ionic install",
     },
     dependencies: {
-      "@ionicfw/runtime": depVersion,
-      "@ionicfw/signals": depVersion,
-      "@ionicfw/router": depVersion,
+      "@ionicfw/runtime": specFor("runtime"),
+      "@ionicfw/signals": specFor("signals"),
+      "@ionicfw/router": specFor("router"),
     },
     devDependencies: {
-      "@ionicfw/cli": depVersion,
+      "@ionicfw/cli": specFor("cli"),
       typescript: "^5.7.2",
     },
     engines: {
@@ -72,10 +100,13 @@ Scaffolded with IONIC Framework CLI.
 
 \`\`\`bash
 pnpm install
-pnpm dev
+# or: ionic install
+ionic doctor
 \`\`\`
 
-See https://github.com/IONIC-FRAMEWORK/framework — architecture docs under \`docs/architecture/\`.
+> \`ionic dev\` is **not available yet** — it needs the compiler (Phase 3) and HTTP listener. See the framework [ROADMAP.md](https://github.com/IONIC-FRAMEWORK/framework/blob/main/ROADMAP.md).
+
+Framework: https://github.com/IONIC-FRAMEWORK/framework
 `,
     ".env.example": `# Copy to .env and fill values. Never commit .env.
 # DATABASE_URL=
@@ -92,7 +123,7 @@ dist/
     "public/.gitkeep": "",
     "app/index.ts": `/**
  * Home route — file-based routing resolves app/index → /
- * TSX + runtime wiring arrives in later framework phases.
+ * Full TSX + compiler wiring arrives in later framework phases.
  */
 export const route = "/" as const;
 export const title = "Welcome to IONIC" as const;
@@ -117,8 +148,8 @@ export default function Page() {
 }
 
 function writeTree(root: string, files: Record<string, string>): void {
-  for (const [relative, content] of Object.entries(files)) {
-    const full = join(root, relative);
+  for (const [relativePath, content] of Object.entries(files)) {
+    const full = join(root, relativePath);
     mkdirSync(join(full, ".."), { recursive: true });
     writeFileSync(full, content, "utf8");
   }
@@ -173,16 +204,33 @@ export const createCommand: CommandDefinition = {
       return { exitCode: 1, diagnostics: ctx.diagnostics };
     }
 
+    const frameworkRoot = findFrameworkRoot(ctx.cwd);
+    if (frameworkRoot && target.startsWith(frameworkRoot)) {
+      ctx.addDiagnostic(
+        createDiagnostic({
+          code: "IONIC_CLI_CREATE03",
+          severity: "warning",
+          message:
+            "Scaffolding inside the framework monorepo — prefer a folder outside the repo for apps.",
+          hint: `Example: cd "${resolve(frameworkRoot, "..")}" then ionic create ${name}`,
+        }),
+      );
+    }
+
+    const deps = resolveDepSpec(target, ctx.cwd);
     ctx.logger.info(`Creating project in ${target}`);
     mkdirSync(target, { recursive: true });
-    writeTree(target, scaffoldFiles(name, resolveDepVersion(ctx.cwd)));
+    writeTree(target, scaffoldFiles(name, deps.specFor));
 
     ctx.logger.success(`Created ${name}`);
-    ctx.logger.info(`Next steps:`);
+    ctx.logger.info(deps.note);
+    ctx.logger.info("Next steps:");
     ctx.logger.plain(`  cd ${name}`);
-    ctx.logger.plain(`  pnpm install`);
-    ctx.logger.plain(`  pnpm doctor`);
-    ctx.logger.plain(`  pnpm dev`);
+    ctx.logger.plain("  pnpm install          # or: ionic install");
+    ctx.logger.plain("  ionic doctor");
+    ctx.logger.plain(
+      "  # ionic dev is not ready yet (needs compiler + HTTP listener — see ROADMAP.md)",
+    );
 
     return {
       exitCode: 0,

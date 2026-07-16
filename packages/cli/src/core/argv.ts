@@ -11,6 +11,7 @@ const COMMANDS = new Set<CliCommandName>([
   "doctor",
   "upgrade",
   "benchmark",
+  "install",
   "help",
 ]);
 

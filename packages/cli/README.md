@@ -35,6 +35,7 @@ ionic dev
 | `test` | Runs project test script / vitest |
 | `lint` | Runs project lint script / eslint |
 | `deploy` | Deploy target selection (awaits adapters) |
+| `install` | Install dependencies via pnpm/npm/yarn |
 | `upgrade` | Reports `@ionicfw/*` upgrade status |
 | `benchmark` | Run monorepo performance harness (`benchmarks/run.mjs`) |
 

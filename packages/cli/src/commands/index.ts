@@ -1,5 +1,6 @@
 import { createRegistry } from "../core/registry.js";
 import { createCommand } from "./create.js";
+import { installCommand } from "./install.js";
 import { devCommand } from "./dev.js";
 import { buildCommand } from "./build.js";
 import { testCommand, lintCommand } from "./test-lint.js";
@@ -11,6 +12,7 @@ import { benchmarkCommand } from "./benchmark.js";
 export function createDefaultRegistry() {
   return createRegistry([
     createCommand,
+    installCommand,
     devCommand,
     buildCommand,
     testCommand,
@@ -24,6 +26,7 @@ export function createDefaultRegistry() {
 
 export {
   createCommand,
+  installCommand,
   devCommand,
   buildCommand,
   testCommand,
