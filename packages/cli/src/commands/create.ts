@@ -95,6 +95,7 @@ function scaffoldFiles(
       "@ionicfw/runtime": specFor("runtime"),
       "@ionicfw/signals": specFor("signals"),
       "@ionicfw/router": specFor("router"),
+      "@ionicfw/server": specFor("server"),
     },
     devDependencies: {
       "@ionicfw/cli": specFor("cli"),
@@ -153,16 +154,14 @@ dist/
     "public/.gitkeep": "",
     "app/index.ts": `/**
  * Home route — file-based routing resolves app/index → /
- * Full TSX + compiler wiring arrives in later framework phases.
  */
+import { h } from "@ionicfw/runtime";
+
 export const route = "/" as const;
 export const title = "Welcome to IONIC" as const;
 
 export default function Page() {
-  return {
-    tag: "main",
-    children: ["Welcome to IONIC Framework"],
-  };
+  return h("main", null, "Welcome to IONIC Framework");
 }
 `,
     "ionic.config.json": `${JSON.stringify(
@@ -295,7 +294,7 @@ export const createCommand: CommandDefinition = {
     ctx.logger.plain("  pnpm install          # or: ionic install");
     ctx.logger.plain("  ionic doctor");
     ctx.logger.plain(
-      "  # ionic dev is not ready yet (needs compiler + HTTP listener — see ROADMAP.md)",
+      "  ionic doctor && ionic dev   # opens http://localhost:3000",
     );
 
     return {

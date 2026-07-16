@@ -1,11 +1,35 @@
 import { createDiagnostic } from "@ionicfw/shared";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import type { CommandDefinition, CliResult } from "../core/types.js";
 
+async function importServer(cwd: string) {
+  const candidates = [
+    join(cwd, "node_modules", "@ionicfw", "server", "dist", "index.js"),
+    join(cwd, "node_modules", "@ionicfw", "server", "index.js"),
+  ];
+  for (const file of candidates) {
+    if (existsSync(file)) {
+      return import(pathToFileURL(file).href) as Promise<{
+        createServer: (opts: {
+          port?: number;
+          hostname?: string;
+          fetch: (req: Request) => Promise<Response>;
+        }) => Promise<{ url: string; close: () => Promise<void> }>;
+        createAppHandler: (opts: {
+          appDir: string;
+        }) => (req: Request) => Promise<Response>;
+      }>;
+    }
+  }
+  throw new Error(
+    "Cannot find @ionicfw/server in this project. Add it to dependencies and run ionic install.",
+  );
+}
+
 /**
- * Dev server — waits on @ionicfw/compiler + @ionicfw/server.
- * CLI validates the project and prints a clear readiness diagnostic.
+ * Dev server — file routes under app/ + SSR via @ionicfw/server.
  */
 export const devCommand: CommandDefinition = {
   name: "dev",
@@ -29,24 +53,37 @@ export const devCommand: CommandDefinition = {
     const port = ctx.config.server.port;
     const hostname = ctx.config.server.hostname;
 
-    ctx.logger.info(
-      `Dev server requested on http://${hostname}:${port} (appDir=${ctx.config.appDir})`,
-    );
+    let serverMod;
+    try {
+      serverMod = await importServer(ctx.cwd);
+    } catch (err) {
+      ctx.addDiagnostic(
+        createDiagnostic({
+          code: "IONIC_CLI_DEV03",
+          severity: "error",
+          message: err instanceof Error ? err.message : String(err),
+          hint: "Ensure package.json lists @ionicfw/server and run `ionic install`.",
+        }),
+      );
+      return { exitCode: 1, diagnostics: ctx.diagnostics };
+    }
 
-    ctx.addDiagnostic(
-      createDiagnostic({
-        code: "IONIC_CLI_DEV02",
-        severity: "error",
-        message:
-          "Development server is not available yet — needs the compiler (Phase 3) and HTTP listener (Phase 7 remainder). Streaming SSR already exists in @ionicfw/server.",
-        hint: "Project layout looks valid. Track progress in docs/roadmap.md, then re-run `ionic dev`.",
-        fixes: [
-          { title: "Run doctor", fixId: "run-ionic-doctor" },
-          { title: "Check roadmap", fixId: "read-roadmap" },
-        ],
-      }),
-    );
+    const { createServer, createAppHandler } = serverMod;
+    const fetch = createAppHandler({ appDir });
+    const handle = await createServer({ port, hostname, fetch });
 
-    return { exitCode: 1, diagnostics: ctx.diagnostics };
+    ctx.logger.success(`Dev server ready at ${handle.url}`);
+    ctx.logger.info(`Serving routes from ${ctx.config.appDir}/ — Ctrl+C to stop`);
+
+    await new Promise<void>((resolve) => {
+      const stop = () => {
+        void handle.close().finally(() => resolve());
+      };
+      process.once("SIGINT", stop);
+      process.once("SIGTERM", stop);
+    });
+
+    ctx.logger.info("Dev server stopped");
+    return { exitCode: 0, diagnostics: ctx.diagnostics };
   },
 };

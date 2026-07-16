@@ -8,12 +8,12 @@ Canonical detail: [docs/roadmap.md](docs/roadmap.md) · Architecture lock: [docs
 |-------|-------|--------|
 | 1 Architecture | Monorepo, contracts, IR, docs | **Complete** |
 | 1b Architecture design | MASTER + topic docs | **Complete** |
-| 2 CLI | create, doctor, build placeholder, benchmark; `dev` blocked | **In progress** |
+| 2 CLI | create, doctor, build (route manifest), **dev SSR**, benchmark | **In progress** (dev works) |
 | 3 Compiler | Parse → IR → optimize → emit → AppManifest | **Scaffold complete** |
 | 4 Runtime | JSX, mount, hydrate, serializers | **Complete** |
 | 5 Signals | signal / computed / effect | **Complete** |
-| 6 Router | File-based routing | **Complete** (no SSR integration yet) |
-| 7 Server | Streaming SSR; HTTP listener + RequestContext | **Partial** (SSR done) |
+| 6 Router | File-based routing | **Complete** |
+| 7 Server | Streaming SSR + HTTP `createServer` / app handler | **Partial** (SSR + HTTP done; RequestContext pending) |
 | 8 Database | ORM facade + adapters | **Scaffold complete** |
 | 9 Auth | Providers, sessions, RBAC | **Scaffold complete** |
 | 10 Deploy | `ionic deploy` adapters | **Scaffold complete** |
@@ -22,10 +22,9 @@ Canonical detail: [docs/roadmap.md](docs/roadmap.md) · Architecture lock: [docs
 
 ## Near-term priorities
 
-1. Finish Phase 2 CLI review and freeze
-2. Phase 3 compiler implementation (unblock `ionic build` / `ionic dev`)
-3. Complete Phase 7 HTTP listener + `RequestContext`
-4. First npm publish of implemented packages (see [VERSIONING.md](VERSIONING.md))
+1. Phase 3 compiler (client/SSR emit for production `ionic build`)
+2. `RequestContext` + static `public/` serving
+3. First npm publish of implemented packages (see [VERSIONING.md](VERSIONING.md))
 
 ## Out of scope for 0.1.x
 

@@ -1,8 +1,8 @@
 /**
- * HTTP server types and SSR handler (Phase 7 HTTP server stub retained).
+ * Node HTTP listener + Fetch Request/Response bridge.
  */
 
-import { notImplemented } from "@ionicfw/shared";
+import { createServer as createHttpServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { Renderable, SSRRenderOptions } from "../ssr/types.js";
 import { renderPage, renderToResponse } from "../ssr/index.js";
 
@@ -42,10 +42,14 @@ export interface Middleware {
   ): Promise<IonicResponse>;
 }
 
+export type FetchHandler = (request: Request) => Response | Promise<Response>;
+
 export interface ServerOptions {
   readonly port?: number;
   readonly hostname?: string;
   readonly middleware?: readonly Middleware[];
+  /** Fetch-compatible request handler (required for a working server). */
+  readonly fetch?: FetchHandler;
 }
 
 export interface ServerHandle {
@@ -53,12 +57,96 @@ export interface ServerHandle {
   close(): Promise<void>;
 }
 
+function incomingToRequest(req: IncomingMessage): Request {
+  const host = req.headers.host ?? "localhost";
+  const url = new URL(req.url ?? "/", `http://${host}`);
+  const headers = new Headers();
+  for (const [key, value] of Object.entries(req.headers)) {
+    if (value === undefined) continue;
+    if (Array.isArray(value)) {
+      for (const v of value) headers.append(key, v);
+    } else {
+      headers.set(key, value);
+    }
+  }
+  const method = (req.method ?? "GET").toUpperCase();
+  const init: RequestInit = { method, headers };
+  if (method !== "GET" && method !== "HEAD") {
+    init.body = req as unknown as BodyInit;
+    // @ts-expect-error Node undici duplex for streaming bodies
+    init.duplex = "half";
+  }
+  return new Request(url, init);
+}
+
+async function writeResponse(res: ServerResponse, response: Response): Promise<void> {
+  res.statusCode = response.status;
+  response.headers.forEach((value, key) => {
+    res.setHeader(key, value);
+  });
+  if (!response.body) {
+    res.end();
+    return;
+  }
+  const buf = Buffer.from(await response.arrayBuffer());
+  res.end(buf);
+}
+
 /**
- * Start the IONIC HTTP server.
- * Full HTTP stack lands in a later phase — SSR is available now.
+ * Start the IONIC HTTP server (Node.js).
+ * Resolves after the port is bound (supports `port: 0` for ephemeral).
  */
-export function createServer(_options?: ServerOptions): ServerHandle {
-  notImplemented("server.createServer", "Phase 7 HTTP listener");
+export async function createServer(
+  options: ServerOptions = {},
+): Promise<ServerHandle> {
+  const port = options.port ?? 3000;
+  const hostname = options.hostname ?? "localhost";
+  const fetchHandler = options.fetch;
+
+  if (!fetchHandler) {
+    throw new Error(
+      "@ionicfw/server: createServer requires options.fetch — a (request: Request) => Response handler.",
+    );
+  }
+
+  // Node on Windows often binds `localhost` to IPv6 only (::1). Prefer IPv4 for DX.
+  const listenHost = hostname === "localhost" ? "0.0.0.0" : hostname;
+
+  const server = createHttpServer((req, res) => {
+    void (async () => {
+      try {
+        const request = incomingToRequest(req);
+        const response = await fetchHandler(request);
+        await writeResponse(res, response);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        if (!res.headersSent) {
+          res.statusCode = 500;
+          res.setHeader("Content-Type", "text/plain; charset=utf-8");
+          res.end(`Internal Server Error\n${message}`);
+        }
+      }
+    })();
+  });
+
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(port, listenHost, () => resolve());
+  });
+
+  const addr = server.address();
+  const actualPort =
+    typeof addr === "object" && addr !== null ? addr.port : port;
+  const displayHost =
+    hostname === "0.0.0.0" || listenHost === "0.0.0.0" ? "localhost" : hostname;
+
+  return {
+    url: `http://${displayHost}:${actualPort}`,
+    close: () =>
+      new Promise((resolve, reject) => {
+        server.close((err) => (err ? reject(err) : resolve()));
+      }),
+  };
 }
 
 export interface SSRHandlerOptions extends SSRRenderOptions {
@@ -67,7 +155,7 @@ export interface SSRHandlerOptions extends SSRRenderOptions {
 }
 
 /**
- * Fetch-compatible SSR page handler.
+ * Fetch-compatible SSR page handler (single root component).
  */
 export function createSSRHandler(options: SSRHandlerOptions) {
   const { render, stream, ...ssrOptions } = options;

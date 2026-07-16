@@ -8,12 +8,12 @@ Root summary: [ROADMAP.md](../ROADMAP.md). Complete architecture (design lock): 
 |---|---|---|
 | 1 Architecture | Monorepo, contracts, IR, docs | **Complete** |
 | 1b Complete architecture design | MASTER + topic architecture docs | **Complete** |
-| 2 CLI | `create`, `doctor`, `build` placeholder, `benchmark`; `dev` blocked | **In progress** |
+| 2 CLI | `create`, `doctor`, `build` (route manifest), **`dev` SSR**, `benchmark` | **In progress** (dev works) |
 | 3 Compiler | Parse → IR → optimize → emit → manifest | **Scaffold complete** |
 | 4 Runtime | JSX runtime, hydration, SSR serializers | **Complete** (package) |
 | 5 Signals | `signal` / `computed` / `effect` | **Complete** |
-| 6 Router | File-based `app/` routing | **Complete** (package; no SSR integration yet) |
-| 7 Server | Streaming SSR; HTTP listener, RequestContext | **Partial** (SSR complete; HTTP pending) |
+| 6 Router | File-based `app/` routing | **Complete** (package) |
+| 7 Server | Streaming SSR; HTTP `createServer` + app handler; RequestContext | **Partial** (SSR + HTTP done) |
 | 8 Database | ORM facade + adapters | **Scaffold complete** (engine pending) |
 | 9 Authentication | Providers, JWT/sessions, RBAC | **Scaffold complete** (providers/engine pending) |
 | 10 Deployment | `ionic deploy` adapters | **Scaffold complete** |

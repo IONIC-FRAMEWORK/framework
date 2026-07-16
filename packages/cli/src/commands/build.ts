@@ -1,12 +1,26 @@
 import { createDiagnostic } from "@ionicfw/shared";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import type { CommandDefinition, CliResult } from "../core/types.js";
 import { PluginHost, createCorePlugin } from "../core/plugins.js";
 
+async function importRouter(cwd: string) {
+  const file = join(cwd, "node_modules", "@ionicfw", "router", "dist", "index.js");
+  if (!existsSync(file)) {
+    throw new Error("Cannot find @ionicfw/router — run ionic install.");
+  }
+  return import(pathToFileURL(file).href) as Promise<{
+    discoverAppFiles: (appDir: string) => string[];
+    parseRoutesFromFiles: (
+      files: readonly string[],
+    ) => readonly { path: string; file: string; score: number }[];
+  }>;
+}
+
 /**
  * Production build orchestrator.
- * Emits build:before/after hooks; full compile arrives with @ionicfw/compiler Phase 3.
+ * Emits route manifest today; full client/SSR emit lands with @ionicfw/compiler.
  */
 export const buildCommand: CommandDefinition = {
   name: "build",
@@ -38,19 +52,38 @@ export const buildCommand: CommandDefinition = {
     const outDir = join(ctx.cwd, ".ionic", "dist");
     mkdirSync(outDir, { recursive: true });
 
-    // Placeholder manifest so tooling can assume the output root exists.
-    // Real AppManifest is produced by the compiler (Phase 3).
-    const placeholder = {
+    let routes: { path: string; file: string; score: number }[] = [];
+    try {
+      const router = await importRouter(ctx.cwd);
+      const files = router.discoverAppFiles(appDir);
+      routes = [...router.parseRoutesFromFiles(files)].map((r) => ({
+        path: r.path,
+        file: r.file,
+        score: r.score,
+      }));
+    } catch (err) {
+      ctx.addDiagnostic(
+        createDiagnostic({
+          code: "IONIC_CLI_BUILD03",
+          severity: "error",
+          message: err instanceof Error ? err.message : String(err),
+        }),
+      );
+      return { exitCode: 1, diagnostics: ctx.diagnostics };
+    }
+
+    const manifest = {
       version: 1,
-      routes: [],
-      assets: { clientEntry: "", css: [], publicBase: "/" },
-      hydration: { nodes: {} },
-      buildId: `pending-${Date.now()}`,
-      status: "awaiting-compiler",
+      routes,
+      assets: { clientEntry: "", css: [] as string[], publicBase: "/" },
+      hydration: { nodes: {} as Record<string, unknown> },
+      buildId: `dev-${Date.now()}`,
+      status: "routes-ready",
+      note: "Client/SSR emit awaits @ionicfw/compiler Phase 3. Use `ionic dev` for SSR today.",
     };
     writeFileSync(
       join(outDir, "app.manifest.json"),
-      `${JSON.stringify(placeholder, null, 2)}\n`,
+      `${JSON.stringify(manifest, null, 2)}\n`,
       "utf8",
     );
 
@@ -60,18 +93,18 @@ export const buildCommand: CommandDefinition = {
       config: ctx.config,
     });
 
-    ctx.logger.info(`Prepared output root at ${outDir}`);
+    ctx.logger.success(`Built route manifest → ${join(outDir, "app.manifest.json")}`);
+    ctx.logger.info(`Discovered ${routes.length} route(s). Run \`ionic dev\` to serve with SSR.`);
     ctx.addDiagnostic(
       createDiagnostic({
         code: "IONIC_CLI_BUILD02",
-        severity: "error",
+        severity: "warning",
         message:
-          "Production compile is not available yet — @ionicfw/compiler lands in Phase 3.",
-        hint: "The CLI prepared .ionic/dist/ and ran build hooks. Full emit comes with the compiler.",
-        fixes: [{ title: "Run doctor", fixId: "run-ionic-doctor" }],
+          "Client bundle emit is not available yet — @ionicfw/compiler Phase 3. Route manifest was written.",
+        hint: "Use `ionic dev` for local SSR until the compiler lands.",
       }),
     );
 
-    return { exitCode: 1, diagnostics: ctx.diagnostics };
+    return { exitCode: 0, diagnostics: ctx.diagnostics };
   },
 };
