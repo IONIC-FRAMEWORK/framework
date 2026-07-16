@@ -14,7 +14,7 @@ Complete architecture (design lock): [architecture/MASTER.md](./architecture/MAS
 | 5 Signals | `signal` / `computed` / `effect` | **Complete** (needed by runtime) |
 | 6 Router | File-based `app/` routing | **Complete** (package; no SSR yet) |
 | 7 Server | Handlers, middleware, HTTP, RequestContext, **SSR** | **SSR complete** (HTTP listener pending) |
-| 8 Database | ORM facade + adapters | Pending |
+| 8 Database | ORM facade + adapters | **Scaffold complete** (engine pending) |
 | 9 Authentication | Providers, JWT/sessions, RBAC | Pending |
 | 10 Deployment | `ionic deploy` adapters | Pending |
 | 11 AI | Providers + `ionic ai *` | Pending |

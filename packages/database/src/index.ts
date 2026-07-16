@@ -1,37 +1,42 @@
 /**
- * @ionicfw/database — built-in ORM facade (Phase 8)
+ * @ionicfw/database — ORM facade + adapter contracts (Phase 8 scaffold).
+ *
+ * No real database engine yet. All operations throw IonicError until Phase 8.
  */
 
-import { notImplemented } from "@ionicfw/shared";
+export type {
+  DatabaseProvider,
+  FindOptions,
+  ModelDelegate,
+  TransactionClient,
+  DatabaseClient,
+  PoolOptions,
+  DatabaseOptions,
+  DatabaseConfig,
+} from "./types.js";
 
-export interface FindOptions {
-  readonly where?: Record<string, unknown>;
-  readonly take?: number;
-  readonly skip?: number;
-  readonly orderBy?: Record<string, "asc" | "desc">;
-}
+export type { DatabaseAdapter } from "./adapter.js";
 
-export interface ModelDelegate<T = Record<string, unknown>> {
-  find(options?: FindOptions): Promise<T[]>;
-  findOne(options?: FindOptions): Promise<T | null>;
-  create(data: Partial<T>): Promise<T>;
-  update(where: Record<string, unknown>, data: Partial<T>): Promise<T>;
-  delete(where: Record<string, unknown>): Promise<void>;
-}
+export {
+  resolveDatabaseConfig,
+  isDatabaseProvider,
+  DATABASE_PROVIDERS,
+} from "./config.js";
 
-export type DatabaseClient = {
-  readonly [model: string]: ModelDelegate;
-};
+export {
+  databaseNotImplemented,
+  DATABASE_NOT_IMPLEMENTED_CODE,
+  DATABASE_NOT_IMPLEMENTED_MESSAGE,
+} from "./errors.js";
 
-export interface DatabaseOptions {
-  readonly url?: string;
-  readonly provider?: "sqlite" | "postgres" | "mysql";
-}
+export { createDatabase, db } from "./client.js";
 
-/**
- * Create a typed database client (e.g. `db.user.find()`).
- * @throws Phase 8 — not implemented yet
- */
-export function createDatabase(_options?: DatabaseOptions): DatabaseClient {
-  notImplemented("database.createDatabase", "Phase 8");
-}
+export {
+  createAdapter,
+  getAdapter,
+  registerAdapter,
+  postgresAdapter,
+  mysqlAdapter,
+  sqliteAdapter,
+  mongodbAdapter,
+} from "./adapters/index.js";

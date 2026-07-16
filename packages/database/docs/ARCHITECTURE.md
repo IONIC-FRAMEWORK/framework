@@ -2,14 +2,34 @@
 
 ## Responsibility
 
-Built-in ORM facade with a simple db.model.find/create/update/delete API.
+Typed ORM facade (`db.model.find|create|update|delete`) plus a swappable **adapter** layer for Postgres, MySQL, SQLite, and MongoDB.
 
 ## Phase gate
 
-Implementation is deferred to **Phase 8**. Phase 1 freezes the public export surface and documentation so later work can proceed without redesign.
+**Scaffold complete / engine pending (Phase 8).** Public types and adapter interfaces are frozen for future compatibility. Runtime paths throw `IonicError` until the real engine lands.
+
+## Layers
+
+```text
+App / RequestContext.db
+        │
+        ▼
+  createDatabase() / db     ← Proxy ModelDelegate (throws today)
+        │
+        ▼
+  DatabaseAdapter           ← connect / execute / disconnect
+        │
+   ┌────┼────┬────┐
+postgres mysql sqlite mongodb   ← stubs only; no drivers
+```
 
 ## Boundaries
 
-- Depend only on declared workspace packages (see package.json).
-- Never import @ionicfw/compiler from runtime packages (IR-only boundary).
-- Keep the public API in `src/index.ts`.
+- Depend only on `@ionicfw/shared`.
+- Never import `@ionicfw/compiler` or client runtime packages.
+- No `pg` / `mysql2` / `better-sqlite3` / `mongodb` until Phase 8.
+- Public ORM API must remain parameterized (no string-built SQL) — see framework [security.md](../../../docs/architecture/security.md).
+
+## Future wiring
+
+Server boot (later) will call `createDatabase(options)` and attach the client to `RequestContext.db` (see [data-flow.md](../../../docs/architecture/data-flow.md)).
