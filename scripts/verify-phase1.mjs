@@ -92,6 +92,12 @@ const archDocs = [
   "docs/architecture/performance.md",
   "docs/architecture/conventions.md",
   "docs/roadmap.md",
+  "docs/README.md",
+  "docs/SITE.md",
+  "docs/SEARCH.md",
+  "docs/VERSIONING.md",
+  "docs/getting-started.md",
+  "docs/getting-started/index.md",
 ];
 
 for (const file of archDocs) {

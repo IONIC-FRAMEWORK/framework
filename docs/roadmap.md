@@ -18,7 +18,7 @@ Complete architecture (design lock): [architecture/MASTER.md](./architecture/MAS
 | 9 Authentication | Providers, JWT/sessions, RBAC | **Scaffold complete** (providers/engine pending) |
 | 10 Deployment | `ionic deploy` adapters | Pending |
 | 11 AI | Providers + `ionic ai *` | **Scaffold complete** (SDKs / CLI wire pending) |
-| 12 Documentation | Site + playground polish | Pending |
+| 12 Documentation | Site + playground polish | **Docs structure complete** (site pending) |
 
 ## Phase 1 exit criteria
 

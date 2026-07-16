@@ -36,6 +36,8 @@ IONIC Framework (`@ionicfw/*`) is a TypeScript full-stack framework designed aro
 
 ## Getting started
 
+See the documentation: **[docs/README.md](docs/README.md)** · [Quick start](docs/getting-started/quick-start.md)
+
 ```bash
 pnpm install
 pnpm typecheck
