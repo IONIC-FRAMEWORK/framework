@@ -1,63 +1,76 @@
 /**
- * @ionicfw/ai — pluggable AI providers (Phase 11)
+ * @ionicfw/ai — universal AI integration layer (Phase 11 scaffold).
+ *
+ * No vendor SDKs hardcoded. Inject providers via defineAiProvider / createAi.
  */
 
-import { notImplemented } from "@ionicfw/shared";
+export type {
+  AiProviderName,
+  AiMessageRole,
+  AiMessage,
+  AiGenerateOptions,
+  AiGenerateResult,
+  AiChatOptions,
+  AiChatResult,
+  AiCompleteOptions,
+  AiAnalyzeOptions,
+  AiAnalyzeResult,
+  AiStreamChunk,
+  AiConfig,
+  AiClientOptions,
+} from "./types.js";
 
-export type AiProviderName = "openai" | "anthropic" | "google" | "local";
+export type { ToolDefinition, ToolCall, ToolResult, ToolParameterSchema } from "./tools.js";
+export type { AiProvider } from "./providers/types.js";
+export type { AiClient } from "./client.js";
+export type { AiContext, ConversationBuffer } from "./context.js";
+export type { PromptTemplate } from "./templates.js";
+export type { DeveloperAssistant } from "./assistant.js";
+export type {
+  AiCliCommand,
+  AiCliCommandDef,
+  AiCliContext,
+} from "./commands.js";
 
-export interface AiMessage {
-  readonly role: "system" | "user" | "assistant";
-  readonly content: string;
-}
+export {
+  AI_NOT_IMPLEMENTED_CODE,
+  AI_NOT_IMPLEMENTED_MESSAGE,
+  aiNotImplemented,
+} from "./errors.js";
 
-export interface AiGenerateOptions {
-  readonly prompt: string;
-  readonly system?: string;
-  readonly model?: string;
-}
+export {
+  resolveAiConfig,
+  AI_PROVIDERS,
+  AI_DEFAULT_KEY_ENV,
+} from "./config.js";
 
-export interface AiGenerateResult {
-  readonly text: string;
-  readonly provider: AiProviderName;
-  readonly model: string;
-}
+export { collectStream, emptyStream } from "./streaming.js";
 
-export interface AiProvider {
-  readonly name: AiProviderName;
-  generate(options: AiGenerateOptions): Promise<AiGenerateResult>;
-}
+export {
+  createConversationBuffer,
+} from "./context.js";
 
-export interface AiClient {
-  readonly provider: AiProvider;
-  generate(options: AiGenerateOptions): Promise<AiGenerateResult>;
-  /** CLI command surface — implemented in Phase 11 */
-  runCommand(command: string, args: readonly string[]): Promise<string>;
-}
+export {
+  definePromptTemplate,
+  getPromptTemplate,
+  renderTemplate,
+  listPromptTemplates,
+  clearPromptTemplates,
+} from "./templates.js";
 
-export interface AiClientOptions {
-  readonly provider: AiProvider;
-}
+export {
+  registerProvider,
+  getProvider,
+  createProvider,
+  defineAiProvider,
+  openaiProvider,
+  anthropicProvider,
+  googleProvider,
+  localProvider,
+} from "./providers/index.js";
 
-/**
- * Create an AI client from a provider plugin.
- * @throws Phase 11 — full command set not implemented yet
- */
-export function createAiClient(options: AiClientOptions): AiClient {
-  return {
-    provider: options.provider,
-    generate(gen) {
-      return options.provider.generate(gen);
-    },
-    async runCommand() {
-      notImplemented("ai.runCommand", "Phase 11");
-    },
-  };
-}
+export { createAi, createAiClient, ai } from "./client.js";
 
-/**
- * Register a custom provider (factory helper for plugins).
- */
-export function defineAiProvider(provider: AiProvider): AiProvider {
-  return provider;
-}
+export { createAssistant } from "./assistant.js";
+
+export { AI_CLI_COMMANDS, getAiCliCommand } from "./commands.js";

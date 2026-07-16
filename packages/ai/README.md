@@ -1,18 +1,53 @@
 # @ionicfw/ai
 
-AI-first provider plugin system (OpenAI, Anthropic, Google, local) without changing framework core.
+Universal, provider-agnostic AI integration layer for IONIC Framework.
 
-## Status
+> **Status:** Phase 11 **scaffold**. No vendor SDKs. Stub providers throw `IONIC_AI_NOT_IMPLEMENTED`. Inject real providers via `defineAiProvider` / `createAi({ provider })`.
 
-Phase 11 — public API contract stubbed in Phase 1.
+## Install
 
-## Dependencies
+```bash
+pnpm add @ionicfw/ai
+```
 
-shared
+## Future API
+
+```ts
+import { ai, createAi, defineAiProvider } from "@ionicfw/ai";
+
+const result = await ai.generate({
+  prompt: "Create dashboard component",
+});
+
+await ai.chat({ messages: [{ role: "user", content: "Hello" }] });
+await ai.complete({ prompt: "…" });
+await ai.analyze({ input: "…" });
+```
+
+## Providers
+
+| Name | Stub |
+|------|------|
+| `openai` | yes |
+| `anthropic` | yes |
+| `google` (Gemini) | yes |
+| `local` | yes |
+
+No provider is hardcoded as a live HTTP client. Swap implementations without changing core.
+
+## CLI contracts (for `@ionicfw/cli` later)
+
+```bash
+ionic ai generate
+ionic ai explain
+ionic ai fix
+ionic ai optimize
+ionic ai test
+```
 
 ## Docs
 
 - [Architecture](./docs/ARCHITECTURE.md)
-- [API Reference](./docs/API.md)
+- [API](./docs/API.md)
 - [Examples](./docs/EXAMPLES.md)
-- [Best Practices](./docs/BEST_PRACTICES.md)
+- [Best practices](./docs/BEST_PRACTICES.md)

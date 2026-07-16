@@ -1,11 +1,35 @@
-# API Reference — @ionicfw/ai
+# API — @ionicfw/ai
 
-## Status
+## Client
 
-Stub — signatures frozen; calls throw `IONIC_NOT_IMPLEMENTED` or equivalent until Phase 11.
+| Export | Description |
+|--------|-------------|
+| `createAi(options?)` / `createAiClient` | Build client |
+| `ai` | Default singleton (stub openai) |
 
-## Exports
+### Methods
 
-createAiClient, defineAiProvider, AiProvider
+`generate`, `chat`, `complete`, `analyze`, `stream`, `runCommand`
 
-See `src/index.ts` for authoritative TypeScript types.
+## Providers
+
+`defineAiProvider`, `registerProvider`, `getProvider`, `createProvider`, plus stubs: `openaiProvider`, `anthropicProvider`, `googleProvider`, `localProvider`.
+
+## Config
+
+`resolveAiConfig` — provider (default `openai`), model, temperature, `apiKeyEnv`, `fileAllowlist`.
+
+## Templates / context / tools
+
+- `definePromptTemplate` / `renderTemplate`
+- `createConversationBuffer`
+- `ToolDefinition` / `ToolCall` / `ToolResult`
+
+## Assistant + CLI
+
+- `createAssistant(client)` → `explain` / `fix` / `optimize` / `test` / `generate`
+- `AI_CLI_COMMANDS` / `getAiCliCommand` for `ionic ai *`
+
+## Errors
+
+`IONIC_AI_NOT_IMPLEMENTED` — AI module is not implemented yet. Coming in future versions.

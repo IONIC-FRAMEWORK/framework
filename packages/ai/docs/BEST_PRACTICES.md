@@ -1,7 +1,21 @@
-# Best Practices — @ionicfw/ai
+# Best practices — @ionicfw/ai
 
-1. Import only from `@ionicfw/ai` — never deep-import internals.
-2. Treat Phase 1 stubs as contracts; do not rely on throw messages in production.
-3. Prefer zero-config conventions documented in framework architecture docs.
-4. Keep new APIs tree-shakeable and dependency-light.
-5. When implementing Phase 11, add tests before expanding the public surface.
+## Never hardcode vendors in apps
+
+Depend on `AiProvider` and inject via `defineAiProvider` or plugins (`ai:providers` hook).
+
+## Secrets in environment only
+
+Use `apiKeyEnv` names (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_API_KEY`). Never commit keys.
+
+## Scope file access
+
+Pass `fileAllowlist` for assistant / CLI commands that touch the filesystem.
+
+## Prefer streaming for long output
+
+Use `ai.stream` when UX needs progressive tokens (Phase 11 implementations).
+
+## Keep CLI thin
+
+`@ionicfw/cli` should call `AI_CLI_COMMANDS` — business logic stays in `@ionicfw/ai`.
