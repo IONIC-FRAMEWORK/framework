@@ -15,9 +15,11 @@
     "lint": "turbo run lint",
     "clean": "turbo run clean",
     "bench": "node benchmarks/run.mjs",
+    "ionic": "node packages/cli/dist/bin/ionic.js",
     "verify:phase1": "node scripts/verify-phase1.mjs"
   },
   "devDependencies": {
+    "@ionicfw/cli": "workspace:*",
     "@types/node": "^22.10.2",
     "typescript": "^5.7.2",
     "turbo": "^2.3.3",

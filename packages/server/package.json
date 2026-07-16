@@ -22,8 +22,9 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "bench": "node scripts/bench.mjs",
-    "lint": "echo \"lint: deferred to Phase 2\"",
-    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\""
+    "lint": "echo \"lint: deferred — no ESLint config yet\"",
+    "clean": "node --input-type=module -e \"import { rmSync } from 'node:fs'; rmSync('dist',{recursive:true,force:true})\"",
+    "prepublishOnly": "pnpm run build"
   },
   "dependencies": {
     "@ionicfw/runtime": "workspace:*",

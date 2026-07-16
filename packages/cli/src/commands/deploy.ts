@@ -21,10 +21,23 @@ export const deployCommand: CommandDefinition = {
     const target =
       typeof flagTarget === "string"
         ? flagTarget
-        : await select("Deploy target", targets, {
+        : await select("Deploy target", [...targets], {
             yes: ctx.yes,
             defaultValue: "docker",
           });
+
+    const allowed = new Set<string>(targets.map((t) => t.value));
+    if (!allowed.has(target)) {
+      ctx.addDiagnostic(
+        createDiagnostic({
+          code: "IONIC_CLI_DEPLOY02",
+          severity: "error",
+          message: `Unknown deploy target "${target}"`,
+          hint: `Supported targets: ${[...allowed].join(", ")}`,
+        }),
+      );
+      return { exitCode: 1, diagnostics: ctx.diagnostics };
+    }
 
     ctx.logger.info(`Deploy requested → ${target}`);
 
@@ -33,8 +46,8 @@ export const deployCommand: CommandDefinition = {
         code: "IONIC_CLI_DEPLOY01",
         severity: "error",
         message:
-          "@ionicfw/deploy adapters are not implemented yet (Phase 10).",
-        hint: `Target "${target}" is recognized. Re-run after deploy adapters land.`,
+          "@ionicfw/deploy adapters are not implemented yet (Phase 10 scaffold).",
+        hint: `Target "${target}" is valid. Re-run after deploy adapters land — see docs/roadmap.md.`,
         fixes: [{ title: "Build locally first", fixId: "run-ionic-build" }],
       }),
     );

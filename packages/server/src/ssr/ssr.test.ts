@@ -91,6 +91,18 @@ describe("renderPage", () => {
     expect(result.html).toContain("&lt;script&gt;");
     expect(result.html).not.toContain("<script>alert(1)</script>");
   });
+
+  it("rejects unsafe rootId values", async () => {
+    await expect(
+      renderPage(SyncPage, { rootId: `x"><script>alert(1)</script>` }),
+    ).rejects.toMatchObject({ code: "IONIC_SSR_BAD_ID" });
+  });
+
+  it("rejects unsafe bootstrapGlobal values", async () => {
+    await expect(
+      renderPage(SyncPage, { bootstrapGlobal: "x;alert(1)//" }),
+    ).rejects.toMatchObject({ code: "IONIC_SSR_BAD_IDENT" });
+  });
 });
 
 describe("streamPage", () => {

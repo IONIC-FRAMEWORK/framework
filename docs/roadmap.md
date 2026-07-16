@@ -2,21 +2,21 @@
 
 Gated 12-phase plan. After each phase: **review → refactor → freeze → next**.
 
-Complete architecture (design lock): [architecture/MASTER.md](./architecture/MASTER.md).
+Root summary: [ROADMAP.md](../ROADMAP.md). Complete architecture (design lock): [architecture/MASTER.md](./architecture/MASTER.md).
 
 | Phase | Focus | Status |
 |---|---|---|
 | 1 Architecture | Monorepo, contracts, IR, docs | **Complete** |
 | 1b Complete architecture design | MASTER + topic architecture docs | **Complete** |
-| 2 CLI | `create`, `dev`, `build`, `doctor`, … | Pending |
-| 3 Compiler | Parse → IR → optimize → emit → manifest | Pending |
-| 4 Runtime | JSX runtime, hydration, SSR | **Complete** (package) |
-| 5 Signals | `signal` / `computed` / `effect` | **Complete** (needed by runtime) |
-| 6 Router | File-based `app/` routing | **Complete** (package; no SSR yet) |
-| 7 Server | Handlers, middleware, HTTP, RequestContext, **SSR** | **SSR complete** (HTTP listener pending) |
+| 2 CLI | `create`, `doctor`, `build` placeholder, `benchmark`; `dev` blocked | **In progress** |
+| 3 Compiler | Parse → IR → optimize → emit → manifest | **Scaffold complete** |
+| 4 Runtime | JSX runtime, hydration, SSR serializers | **Complete** (package) |
+| 5 Signals | `signal` / `computed` / `effect` | **Complete** |
+| 6 Router | File-based `app/` routing | **Complete** (package; no SSR integration yet) |
+| 7 Server | Streaming SSR; HTTP listener, RequestContext | **Partial** (SSR complete; HTTP pending) |
 | 8 Database | ORM facade + adapters | **Scaffold complete** (engine pending) |
 | 9 Authentication | Providers, JWT/sessions, RBAC | **Scaffold complete** (providers/engine pending) |
-| 10 Deployment | `ionic deploy` adapters | Pending |
+| 10 Deployment | `ionic deploy` adapters | **Scaffold complete** |
 | 11 AI | Providers + `ionic ai *` | **Scaffold complete** (SDKs / CLI wire pending) |
 | 12 Documentation | Site + playground polish | **Docs structure complete** (site pending) |
 
@@ -37,4 +37,4 @@ Complete architecture (design lock): [architecture/MASTER.md](./architecture/MAS
 
 ## Next
 
-**Phase 2 — CLI** is in progress (`@ionicfw/cli` commands land). Continue with Phase 3 (compiler) after CLI review.
+Finish **Phase 2 — CLI** review/freeze, then implement **Phase 3 — Compiler** (unblocks real `ionic build` / `ionic dev`).

@@ -2,7 +2,8 @@
 
 World-class docs for the AI-first, zero-config full-stack TypeScript framework (`@ionicfw/*`).
 
-> This tree is **Markdown content + information architecture**. The docs **website** is not built yet — see [SITE.md](./SITE.md), [SEARCH.md](./SEARCH.md), and [VERSIONING.md](./VERSIONING.md).
+> This tree is **Markdown content + information architecture**. The docs **website** is not built yet — see [SITE.md](./SITE.md), [SEARCH.md](./SEARCH.md), and [VERSIONING.md](./VERSIONING.md).  
+> Repo guides: [Contributing](../CONTRIBUTING.md) · [Roadmap](../ROADMAP.md) · [Security](../SECURITY.md) · [Changelog](../CHANGELOG.md)
 
 ## Start here
 

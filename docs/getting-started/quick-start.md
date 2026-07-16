@@ -15,6 +15,7 @@ cd framework
 pnpm install
 pnpm typecheck
 pnpm build
+pnpm test
 pnpm verify:phase1
 ```
 
@@ -23,6 +24,8 @@ pnpm verify:phase1
 ## Useful scripts
 
 ```bash
+pnpm test
+pnpm bench
 pnpm --filter @ionicfw/signals test
 pnpm --filter @ionicfw/router test
 pnpm --filter @ionicfw/server test
@@ -33,8 +36,8 @@ pnpm --filter @ionicfw/runtime bench
 
 ```bash
 pnpm --filter @ionicfw/cli build
-# after CLI is on PATH / linked:
-ionic create my-app
+pnpm ionic create my-app
+# or link globally: cd packages/cli && npm link
 ionic doctor
 ```
 

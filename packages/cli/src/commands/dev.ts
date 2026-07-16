@@ -38,8 +38,8 @@ export const devCommand: CommandDefinition = {
         code: "IONIC_CLI_DEV02",
         severity: "error",
         message:
-          "Development server is not available yet — compiler and server packages are still Phase 3–7.",
-        hint: "Project layout looks valid. Re-run `ionic dev` after the compiler and server land.",
+          "Development server is not available yet — needs the compiler (Phase 3) and HTTP listener (Phase 7 remainder). Streaming SSR already exists in @ionicfw/server.",
+        hint: "Project layout looks valid. Track progress in docs/roadmap.md, then re-run `ionic dev`.",
         fixes: [
           { title: "Run doctor", fixId: "run-ionic-doctor" },
           { title: "Check roadmap", fixId: "read-roadmap" },

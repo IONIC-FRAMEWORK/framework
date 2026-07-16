@@ -34,9 +34,9 @@ import { signal, effect } from "@ionicfw/signals";
 
 const count = signal(0);
 effect(() => {
-  console.log("count:", count());
+  console.log("count:", count.value);
 });
-count.set(1);
+count.value = 1;
 ```
 
 See [Signals concept](../concepts/signals.md) and [Signals guide](../guides/signals.md).

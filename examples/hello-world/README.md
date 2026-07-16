@@ -1,5 +1,19 @@
 # Hello World
 
-Empty application shell for IONIC Framework.
+Minimal example package for IONIC Framework (`@ionicfw/example-hello-world`).
 
-Will become a runnable example once CLI (Phase 2), compiler (Phase 3), runtime (Phase 4), signals (Phase 5), and router (Phase 6) land.
+## Status
+
+Placeholder shell. Core packages that this example will use are already implemented:
+
+- `@ionicfw/signals` · `@ionicfw/runtime` · `@ionicfw/router` — **complete**
+- `@ionicfw/cli` — **partial** (`ionic create` works; `ionic dev` waits on compiler + HTTP)
+- `@ionicfw/compiler` — **scaffold** (blocks a full app build)
+
+For a scaffolded app layout today:
+
+```bash
+pnpm ionic create my-app
+```
+
+Or copy the template produced by `ionic create`.

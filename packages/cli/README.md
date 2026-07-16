@@ -1,5 +1,7 @@
 # @ionicfw/cli
 
+> **Not published to npm yet.** Install from this monorepo via `workspace:*` until the first release.
+
 IONIC Framework command-line orchestrator.
 
 ## Status

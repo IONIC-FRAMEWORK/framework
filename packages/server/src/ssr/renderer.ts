@@ -24,6 +24,7 @@ import { resolveMetadata, renderDocumentClose, renderHead, renderHeadClose } fro
 import { cacheKey, getCached, setCached } from "./cache.js";
 import { createPayload, renderPayloadScript } from "./serializer.js";
 import { generateClientBootstrap } from "./client-runtime.js";
+import { assertHtmlId } from "./safe-ids.js";
 
 const VOID = new Set([
   "area",
@@ -237,10 +238,11 @@ export async function renderPage(
     globalName: options.bootstrapGlobal ?? "__IONIC__",
   });
 
+  const safeRootId = assertHtmlId(rootId, "rootId");
   const html = [
     renderHead(metadata, lang),
     renderHeadClose(),
-    `<div id="${rootId}" data-ionic-root="true">`,
+    `<div id="${safeRootId}" data-ionic-root="true">`,
     body,
     `</div>`,
     renderPayloadScript(payload),

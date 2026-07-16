@@ -1,5 +1,9 @@
 # @ionicfw/devtools
 
+> **Not published to npm yet.** Install from this monorepo via `workspace:*` until the first release.
+
+> **Status:** Pre-1.0 — **not published to npm yet.** Use this monorepo (`workspace:*`) until the first release.
+
 Developer diagnostics overlay and structured diagnostic reporting.
 
 ## Status

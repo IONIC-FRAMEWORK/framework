@@ -1,5 +1,7 @@
 # @ionicfw/ai
 
+> **Not published to npm yet.** Install from this monorepo via `workspace:*` until the first release.
+
 Universal, provider-agnostic AI integration layer for IONIC Framework.
 
 > **Status:** Phase 11 **scaffold**. No vendor SDKs. Stub providers throw `IONIC_AI_NOT_IMPLEMENTED`. Inject real providers via `defineAiProvider` / `createAi({ provider })`.

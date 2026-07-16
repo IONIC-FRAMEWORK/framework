@@ -21,8 +21,9 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "lint": "echo \"lint: deferred\"",
-    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\""
+    "lint": "echo \"lint: deferred — no ESLint config yet\"",
+    "clean": "node --input-type=module -e \"import { rmSync } from 'node:fs'; rmSync('dist',{recursive:true,force:true})\"",
+    "prepublishOnly": "pnpm run build"
   },
   "dependencies": {
     "@ionicfw/shared": "workspace:*"

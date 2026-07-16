@@ -1,5 +1,7 @@
 # @ionicfw/auth
 
+> **Not published to npm yet.** Install from this monorepo via `workspace:*` until the first release.
+
 Modular, provider-based authentication for IONIC Framework.
 
 > **Status:** Phase 9 **scaffold only**. No OAuth SDKs, password hashing, or database wiring yet. Mutating APIs throw `IonicError` (`IONIC_AUTH_NOT_IMPLEMENTED`).

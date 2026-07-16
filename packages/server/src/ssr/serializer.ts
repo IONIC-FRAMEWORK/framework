@@ -3,6 +3,7 @@
  */
 
 import type { SerializedPayload } from "./types.js";
+import { assertHtmlId } from "./safe-ids.js";
 
 const UNSAFE = /<\/?script/gi;
 
@@ -53,9 +54,10 @@ export function renderPayloadScript(
   payload: SerializedPayload,
   id = "ionic-state",
 ): string {
+  const safeId = assertHtmlId(id, "payload script id");
   const json = serializeValue(payload);
   if (UNSAFE.test(json)) {
     throw new Error("@ionicfw/server: unsafe serialized payload");
   }
-  return `<script type="application/json" id="${id}">${json}</script>`;
+  return `<script type="application/json" id="${safeId}">${json}</script>`;
 }

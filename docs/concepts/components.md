@@ -8,7 +8,7 @@ import { signal } from "@ionicfw/signals";
 
 function Counter() {
   const n = signal(0);
-  return h("button", { onClick: () => n.set(n() + 1) }, () => `Count: ${n()}`);
+  return h("button", { onClick: () => (n.value += 1) }, () => `Count: ${n.value}`);
 }
 
 createApp(Counter, { root: "#app" });

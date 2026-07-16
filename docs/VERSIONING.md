@@ -2,6 +2,8 @@
 
 **Status:** Strategy locked for when docs site + releases ship.
 
+Package / npm versioning: [VERSIONING.md](../VERSIONING.md) (root).
+
 ## Principle
 
 Docs versions track **`@ionicfw/*` package semver**, not calendar dates.

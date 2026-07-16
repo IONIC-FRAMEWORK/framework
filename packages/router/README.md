@@ -1,5 +1,7 @@
 # @ionicfw/router
 
+> **Not published to npm yet.** Install from this monorepo via `workspace:*` until the first release.
+
 Zero-config, file-based routing for IONIC Framework.
 
 ## Install

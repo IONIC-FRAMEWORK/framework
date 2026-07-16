@@ -2,8 +2,20 @@
 
 ## Via CLI
 
+Until `@ionicfw/cli` is published to npm, use one of:
+
 ```bash
+# from framework root (always works)
+pnpm ionic create my-app
+
+# or put `ionic` on PATH once:
+cd packages/cli && npm link
 ionic create my-app
+```
+
+Then:
+
+```bash
 cd my-app
 ionic doctor
 ionic dev

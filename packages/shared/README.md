@@ -1,5 +1,7 @@
 # @ionicfw/shared
 
+> **Not published to npm yet.** Install from this monorepo via `workspace:*` until the first release.
+
 Shared kernel for IONIC Framework: `Result`, diagnostics, metadata, and error helpers.
 
 This package has **no runtime dependencies** and must stay tiny and tree-shakeable.

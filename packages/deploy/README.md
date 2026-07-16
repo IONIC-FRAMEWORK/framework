@@ -1,5 +1,9 @@
 # @ionicfw/deploy
 
+> **Not published to npm yet.** Install from this monorepo via `workspace:*` until the first release.
+
+> **Status:** Pre-1.0 — **not published to npm yet.** Use this monorepo (`workspace:*`) until the first release.
+
 One-command deployment adapters for VPS, Docker, Railway, Coolify, Cloudflare, Vercel, Netlify.
 
 ## Status

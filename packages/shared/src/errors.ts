@@ -18,6 +18,6 @@ export function notImplemented(feature: string, phaseHint?: string): never {
   const hint = phaseHint ? ` Planned for ${phaseHint}.` : "";
   throw new IonicError(
     "IONIC_NOT_IMPLEMENTED",
-    `${feature} is not implemented yet.${hint}`,
+    `${feature} is not implemented yet.${hint} See docs/roadmap.md for phase status.`,
   );
 }

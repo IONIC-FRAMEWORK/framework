@@ -1,6 +1,6 @@
 # @ionicfw/signals
 
-Production-grade fine-grained reactivity for IONIC Framework.
+> **Status:** Pre-1.0 — **not published to npm yet.** Use this monorepo (`workspace:*`) until the first release. Mature reactivity implementation; package version remains `0.1.0`.
 
 **Zero runtime dependencies.** TypeScript-first. Pull-based tracking, push notify, owner lifecycles, batching, async-aware effects.
 

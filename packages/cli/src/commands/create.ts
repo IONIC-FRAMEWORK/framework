@@ -75,7 +75,7 @@ pnpm install
 pnpm dev
 \`\`\`
 
-See https://github.com/ — architecture docs in the framework repo under \`docs/architecture/\`.
+See https://github.com/IONIC-FRAMEWORK/framework — architecture docs under \`docs/architecture/\`.
 `,
     ".env.example": `# Copy to .env and fill values. Never commit .env.
 # DATABASE_URL=
@@ -134,13 +134,26 @@ export const createCommand: CommandDefinition = {
       (await text("Project name", "my-app", { yes: ctx.yes }));
 
     name = name.trim().replace(/\\/g, "/").split("/").filter(Boolean).pop() ?? name;
+    if (!name || name.length > 64) {
+      ctx.addDiagnostic(
+        createDiagnostic({
+          code: "IONIC_CLI_CREATE01",
+          severity: "error",
+          message: `Invalid project name "${name}"`,
+          hint: "Use 1–64 characters: start with a letter or number; then letters, numbers, dashes, or underscores.",
+          fixes: [{ title: "Try my-app", fixId: "create-rename" }],
+        }),
+      );
+      return { exitCode: 1, diagnostics: ctx.diagnostics };
+    }
     if (!/^[a-z0-9][a-z0-9-_]*$/i.test(name)) {
       ctx.addDiagnostic(
         createDiagnostic({
           code: "IONIC_CLI_CREATE01",
           severity: "error",
           message: `Invalid project name "${name}"`,
-          hint: "Use letters, numbers, dashes, or underscores.",
+          hint: "Use letters, numbers, dashes, or underscores. Example: my-app",
+          fixes: [{ title: "Try my-app", fixId: "create-rename" }],
         }),
       );
       return { exitCode: 1, diagnostics: ctx.diagnostics };

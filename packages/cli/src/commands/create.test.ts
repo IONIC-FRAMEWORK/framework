@@ -64,6 +64,21 @@ describe("ionic create + doctor", () => {
     );
   });
 
+  it("fails create on invalid project name", async () => {
+    const root = mkdtempSync(join(tmpdir(), "ionic-cli-"));
+    dirs.push(root);
+
+    const result = await runCli({
+      argv: ["create", "Bad Name!", "--yes", "--quiet"],
+      cwd: root,
+      registry: createDefaultRegistry(),
+    });
+    expect(result.exitCode).toBe(1);
+    expect(result.diagnostics.some((d) => d.code === "IONIC_CLI_CREATE01")).toBe(
+      true,
+    );
+  });
+
   it("prints help with exit 0", async () => {
     const result = await runCli({
       argv: ["--help"],

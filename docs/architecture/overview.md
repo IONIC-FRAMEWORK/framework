@@ -25,7 +25,7 @@ It is **not** a React clone. Rendering is built on fine-grained Signals (Solid-l
 1. Zero configuration for common paths  
 2. Maximum performance  
 3. AI-first architecture without vendor lock-in  
-4. Beginner friendly, production ready  
+4. Beginner friendly; designed for production (pre-1.0 — see [roadmap](../roadmap.md))  
 5. Strict TypeScript, modular packages, minimal dependencies  
 
 ## High-level flow

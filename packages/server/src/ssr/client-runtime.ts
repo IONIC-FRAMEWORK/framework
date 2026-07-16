@@ -3,6 +3,7 @@
  */
 
 import { serializeValue } from "./serializer.js";
+import { assertJsIdent } from "./safe-ids.js";
 import type { HydrationManifest, SerializedPayload } from "./types.js";
 
 export interface BootstrapOptions {
@@ -19,7 +20,10 @@ export function generateClientBootstrap(
   payload: SerializedPayload,
   options: BootstrapOptions = {},
 ): string {
-  const globalName = options.globalName ?? "__IONIC__";
+  const globalName = assertJsIdent(
+    options.globalName ?? "__IONIC__",
+    "bootstrapGlobal",
+  );
   const boot = {
     manifest,
     payload,

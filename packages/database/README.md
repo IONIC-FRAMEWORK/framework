@@ -1,5 +1,7 @@
 # @ionicfw/database
 
+> **Not published to npm yet.** Install from this monorepo via `workspace:*` until the first release.
+
 ORM facade and adapter contracts for IONIC Framework.
 
 > **Status:** Phase 8 **scaffold only**. No real database engine yet. Every operation throws `IonicError` (`IONIC_DATABASE_NOT_IMPLEMENTED`).

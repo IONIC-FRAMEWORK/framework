@@ -9,15 +9,18 @@
 **Batching** — wrap multi-writes in `batch()` to avoid thrashing.
 
 ```ts
-import { signal, batch, untrack, peek } from "@ionicfw/signals";
+import { signal, batch, untrack } from "@ionicfw/signals";
+
+const a = signal(0);
+const b = signal(0);
 
 batch(() => {
-  a.set(1);
-  b.set(2);
+  a.value = 1;
+  b.value = 2;
 });
 
-const silent = untrack(() => a()); // no subscription
-const snap = peek(a);
+const silent = untrack(() => a.value); // no subscription
+const snap = a.peek();
 ```
 
 ## Best practices

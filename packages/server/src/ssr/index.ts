@@ -77,3 +77,5 @@ export {
   renderErrorFallback,
   withErrorBoundary,
 } from "./error-boundary.js";
+
+export { assertHtmlId, assertJsIdent } from "./safe-ids.js";

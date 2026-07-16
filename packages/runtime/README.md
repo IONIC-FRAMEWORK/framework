@@ -1,5 +1,7 @@
 # @ionicfw/runtime
 
+> **Not published to npm yet.** Install from this monorepo via `workspace:*` until the first release.
+
 Fine-grained reactive DOM runtime for IONIC Framework.
 
 **Not a Virtual DOM.** Initial render creates real DOM nodes; Signal updates patch text/attrs surgically; keyed lists use dedicated reconciliation.

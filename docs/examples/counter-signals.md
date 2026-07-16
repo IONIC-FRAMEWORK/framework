@@ -8,8 +8,8 @@ function Counter() {
   const count = signal(0);
   return h(
     "button",
-    { onClick: () => count.set(count() + 1) },
-    () => `Clicked ${count()} times`,
+    { onClick: () => (count.value += 1) },
+    () => `Clicked ${count.value} times`,
   );
 }
 
