@@ -1,0 +1,25 @@
+{
+  "name": "ionicfw",
+  "private": true,
+  "version": "0.1.0",
+  "description": "IONIC Framework — AI-first, zero-config, ultra-fast full-stack framework",
+  "type": "module",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "clean": "turbo run clean",
+    "verify:phase1": "node scripts/verify-phase1.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2",
+    "turbo": "^2.3.3",
+    "vitest": "^2.1.8"
+  }
+}

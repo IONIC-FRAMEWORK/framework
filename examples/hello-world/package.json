@@ -1,0 +1,21 @@
+{
+  "name": "@ionicfw/example-hello-world",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Empty app shell for IONIC Framework examples (filled in later phases)",
+  "type": "module",
+  "scripts": {
+    "build": "node -e \"import('node:fs').then(fs=>{fs.mkdirSync('dist',{recursive:true});fs.writeFileSync('dist/.gitkeep','')})\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "echo \"no tests yet\"",
+    "lint": "echo \"lint deferred\"",
+    "clean": "echo \"clean ok\""
+  },
+  "dependencies": {
+    "@ionicfw/runtime": "workspace:*",
+    "@ionicfw/signals": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  }
+}
