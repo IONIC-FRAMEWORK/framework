@@ -22,6 +22,6 @@
   },
   "devDependencies": {
     "@ionicfw/cli": "workspace:*",
-    "typescript": "^5.7.2"
+    "typescript": "^7.0.2"
   }
 }
