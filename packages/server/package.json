@@ -1,6 +1,6 @@
 {
   "name": "@ionicfw/server",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Built-in backend and route handlers (independent project; not affiliated with the Ionic mobile framework)",
   "type": "module",
   "license": "MIT",

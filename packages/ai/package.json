@@ -1,6 +1,6 @@
 {
   "name": "@ionicfw/ai",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Pluggable AI provider system (independent project; not affiliated with the Ionic mobile framework)",
   "type": "module",
   "license": "MIT",
