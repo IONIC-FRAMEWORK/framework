@@ -44,6 +44,8 @@ export interface ServerOptions {
   readonly middleware?: readonly Middleware[];
   /** Fetch-compatible request handler (required for a working server). */
   readonly fetch?: FetchHandler;
+  /** Max request body in bytes (default 1 MiB). Larger bodies get 413. */
+  readonly maxBodyBytes?: number;
 }
 
 export interface ServerHandle {
@@ -51,7 +53,47 @@ export interface ServerHandle {
   close(): Promise<void>;
 }
 
-function incomingToRequest(req: IncomingMessage): Request {
+/** Default max request body: 1 MiB. */
+export const DEFAULT_MAX_BODY_BYTES = 1024 * 1024;
+
+export class PayloadTooLargeError extends Error {
+  override readonly name = "PayloadTooLargeError";
+}
+
+/** True if `err` (or any error in its cause chain) is a body-size rejection. */
+export function isPayloadTooLarge(err: unknown): boolean {
+  for (let e: unknown = err, i = 0; e && i < 5; e = (e as { cause?: unknown }).cause, i++) {
+    if ((e as { name?: unknown }).name === "PayloadTooLargeError") return true;
+  }
+  return false;
+}
+
+/** Wrap the incoming body so reading more than `limit` bytes errors (prevents memory DoS). */
+function limitedBody(req: IncomingMessage, limit: number): ReadableStream<Uint8Array> {
+  let seen = 0;
+  return new ReadableStream<Uint8Array>({
+    start(controller) {
+      req.on("data", (chunk: Buffer) => {
+        seen += chunk.length;
+        if (seen > limit) {
+          if (seen - chunk.length <= limit) {
+            controller.error(new PayloadTooLargeError("Request body too large"));
+          }
+          // Discard the rest (bounded memory); the socket closes after the 413 is sent.
+          return;
+        }
+        controller.enqueue(new Uint8Array(chunk));
+      });
+      req.on("end", () => controller.close());
+      req.on("error", (e) => controller.error(e));
+    },
+    cancel() {
+      req.destroy();
+    },
+  });
+}
+
+function incomingToRequest(req: IncomingMessage, maxBodyBytes: number): Request {
   const host = req.headers.host ?? "localhost";
   const url = new URL(req.url ?? "/", `http://${host}`);
   const headers = new Headers();
@@ -64,26 +106,37 @@ function incomingToRequest(req: IncomingMessage): Request {
     }
   }
   const method = (req.method ?? "GET").toUpperCase();
-  const init: RequestInit = { method, headers };
+  const init: RequestInit & { duplex?: "half" } = { method, headers };
   if (method !== "GET" && method !== "HEAD") {
-    init.body = req as unknown as BodyInit;
-    // @ts-expect-error Node undici duplex for streaming bodies
+    init.body = limitedBody(req, maxBodyBytes);
     init.duplex = "half";
   }
   return new Request(url, init);
 }
 
-async function writeResponse(res: ServerResponse, response: Response): Promise<void> {
+/** Stream the Fetch response to Node (no full buffering — large files stay O(chunk) memory). */
+async function writeResponse(
+  res: ServerResponse,
+  response: Response,
+  method: string,
+): Promise<void> {
   res.statusCode = response.status;
   response.headers.forEach((value, key) => {
     res.setHeader(key, value);
   });
-  if (!response.body) {
+  if (!response.body || method === "HEAD") {
     res.end();
+    await response.body?.cancel().catch(() => undefined);
     return;
   }
-  const buf = Buffer.from(await response.arrayBuffer());
-  res.end(buf);
+  const reader = response.body.getReader();
+  res.on("close", () => void reader.cancel().catch(() => undefined));
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (!res.write(value)) await new Promise<void>((r) => res.once("drain", r));
+  }
+  res.end();
 }
 
 /**
@@ -108,15 +161,36 @@ export async function createServer(options: ServerOptions = {}): Promise<ServerH
   const server = createHttpServer((req, res) => {
     void (async () => {
       try {
-        const request = incomingToRequest(req);
+        const maxBody = options.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES;
+        const declared = Number(req.headers["content-length"] ?? 0);
+        if (declared > maxBody) {
+          res.writeHead(413, { "Content-Type": "text/plain; charset=utf-8", Connection: "close" });
+          res.end("Payload Too Large", () => req.destroy());
+          req.resume(); // drain without buffering so the response can be delivered
+          return;
+        }
+        const request = incomingToRequest(req, maxBody);
         const response = await fetchHandler(request);
-        await writeResponse(res, response);
+        await writeResponse(res, response, request.method);
       } catch (err) {
-        const message = err instanceof Error ? err.message : String(err);
+        if (isPayloadTooLarge(err)) {
+          if (!res.headersSent) {
+            res.writeHead(413, {
+              "Content-Type": "text/plain; charset=utf-8",
+              Connection: "close",
+            });
+            res.end("Payload Too Large", () => req.destroy());
+          }
+          return;
+        }
+        // Never send error details to clients; log server-side only.
+        console.error("[ionic] unhandled server error:", err);
         if (!res.headersSent) {
           res.statusCode = 500;
           res.setHeader("Content-Type", "text/plain; charset=utf-8");
-          res.end(`Internal Server Error\n${message}`);
+          res.end("Internal Server Error");
+        } else {
+          res.destroy();
         }
       }
     })();

@@ -1,4 +1,5 @@
 import { FRAGMENT, isVNode, type Child, type Component, type VNode } from "../types.js";
+import { assertSafeTagName, isSafeAttrName, sanitizeAttrValue } from "./safe-html.js";
 import { flattenChildren } from "../h.js";
 import { isEventProp } from "../dom/props.js";
 
@@ -38,6 +39,7 @@ function renderProps(props: Record<string, unknown>): string {
     if (isEventProp(rawName)) continue;
 
     const name = rawName === "className" ? "class" : rawName;
+    if (!isSafeAttrName(name)) continue;
     let value: unknown = rawValue;
     if (typeof value === "function") {
       try {
@@ -63,7 +65,7 @@ function renderProps(props: Record<string, unknown>): string {
       out += ` ${name}`;
       continue;
     }
-    out += ` ${name}="${escapeHtml(String(value))}"`;
+    out += ` ${name}="${escapeHtml(sanitizeAttrValue(name, String(value)))}"`;
   }
   return out;
 }
@@ -93,7 +95,7 @@ function renderVNode(vnode: VNode): string {
     const Comp = vnode.type as Component;
     return renderChild(Comp(vnode.props as never));
   }
-  const tag = vnode.type as string;
+  const tag = assertSafeTagName(vnode.type as string);
   const props = renderProps(vnode.props as Record<string, unknown>);
   if (VOID.has(tag)) return `<${tag}${props} />`;
   const kids = renderChild(vnode.props.children);

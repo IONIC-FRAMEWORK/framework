@@ -5,7 +5,7 @@
 import type { SerializedPayload } from "./types.js";
 import { assertHtmlId } from "./safe-ids.js";
 
-const UNSAFE = /<\/?script/gi;
+const UNSAFE = /<\/?script/i; // no g flag: .test() must be stateless
 
 export function sanitizeForScriptTag(json: string): string {
   return json.replace(/</g, "\\u003c").replace(/>/g, "\\u003e");
@@ -45,7 +45,13 @@ export function stripNonSerializable(value: unknown): unknown {
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
     if (typeof v === "function" || typeof v === "symbol") continue;
-    out[k] = stripNonSerializable(v);
+    // defineProperty: a `__proto__` key must stay data, never replace the prototype
+    Object.defineProperty(out, k, {
+      value: stripNonSerializable(v),
+      enumerable: true,
+      writable: true,
+      configurable: true,
+    });
   }
   return out;
 }

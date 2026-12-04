@@ -10,6 +10,9 @@ import {
   type Child,
   type Component,
   type VNode,
+  assertSafeTagName,
+  isSafeAttrName,
+  sanitizeAttrValue,
 } from "@ionicfw/runtime";
 import { HydrationRegistry } from "./hydration.js";
 import { withErrorBoundary } from "./error-boundary.js";
@@ -96,6 +99,7 @@ function renderProps(
     }
 
     const name = rawName === "className" ? "class" : rawName;
+    if (!isSafeAttrName(name)) continue;
     let value: unknown = rawValue;
     if (typeof value === "function") {
       try {
@@ -121,7 +125,7 @@ function renderProps(
       out += ` ${name}`;
       continue;
     }
-    out += ` ${name}="${escapeHtml(String(value))}"`;
+    out += ` ${name}="${escapeHtml(sanitizeAttrValue(name, String(value)))}"`;
   }
   return out;
 }
@@ -172,7 +176,7 @@ async function renderVNode(vnode: VNode, ctx: RenderContext): Promise<string> {
     return renderComponent(vnode.type, vnode.props as Record<string, unknown>, ctx);
   }
 
-  const tag = vnode.type as string;
+  const tag = assertSafeTagName(vnode.type as string);
   const interactive = ctx.partial && tag !== "html" && tag !== "head" && tag !== "body";
   let marker = "";
   if (interactive) {

@@ -1,4 +1,5 @@
 import { effect } from "@ionicfw/signals";
+import { sanitizeAttrValue } from "../render/safe-html.js";
 import type { Disposer } from "../types.js";
 
 export function isEventProp(name: string): boolean {
@@ -102,7 +103,7 @@ export function applyProps(el: Element, props: Record<string, unknown>): Dispose
         if (!el.hasAttribute(name)) el.setAttribute(name, "");
         return;
       }
-      const next = String(value);
+      const next = sanitizeAttrValue(name, String(value));
       if (el.getAttribute(name) !== next) el.setAttribute(name, next);
     });
   }

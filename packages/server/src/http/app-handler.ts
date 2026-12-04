@@ -7,7 +7,7 @@
  *   3. Pages        — every other file under `app/` (wrapped in `layout.*` files)
  */
 
-import { createReadStream, statSync } from "node:fs";
+import { createReadStream, realpathSync, statSync } from "node:fs";
 import { dirname, extname, join, resolve, sep } from "node:path";
 import { Readable } from "node:stream";
 import { pathToFileURL } from "node:url";
@@ -23,6 +23,7 @@ import {
 import { h, type Child, type Component } from "@ionicfw/runtime";
 import { createJiti } from "jiti";
 import { renderPage } from "../ssr/index.js";
+import { isPayloadTooLarge } from "./index.js";
 import type { Renderable } from "../ssr/types.js";
 
 export interface AppHandlerOptions {
@@ -35,6 +36,13 @@ export interface AppHandlerOptions {
   readonly notFoundHtml?: string;
   /** Include error messages in 500 responses. Never enable in production. */
   readonly dev?: boolean;
+  /**
+   * Reject cross-site POST/PUT/PATCH/DELETE with 403 (CSRF protection). Default true.
+   * Set false only for public APIs that authenticate without cookies.
+   */
+  readonly csrfProtection?: boolean;
+  /** Extra origins allowed to make state-changing requests (e.g. "https://app.example.com"). */
+  readonly allowedOrigins?: readonly string[];
 }
 
 /** Props passed to every page component. */
@@ -129,10 +137,37 @@ export function resolveStaticFile(root: string, pathname: string): string | null
   )
     return null;
   try {
-    return statSync(candidate).isFile() ? candidate : null;
+    // Resolve symlinks: a link inside public/ must not expose files outside it.
+    const real = realpathSync(candidate);
+    const realRoot = realpathSync(rootAbs);
+    if (real !== realRoot && !real.startsWith(realRoot + sep)) return null;
+    return statSync(real).isFile() ? real : null;
   } catch {
     return null;
   }
+}
+
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+
+/**
+ * Cross-site request check for state-changing methods. Browsers always send
+ * `Origin` (and usually `Sec-Fetch-Site`) on cross-origin POST/PUT/PATCH/DELETE,
+ * so a mismatch means a forged cross-site request (CSRF). Non-browser clients
+ * that send neither header are allowed.
+ */
+export function isCrossSiteRequest(
+  request: Request,
+  allowedOrigins: readonly string[] = [],
+): boolean {
+  if (SAFE_METHODS.has(request.method.toUpperCase())) return false;
+  const origin = request.headers.get("origin");
+  const site = request.headers.get("sec-fetch-site");
+  if (origin && origin !== "null") {
+    if (allowedOrigins.includes(origin)) return false;
+    return origin !== new URL(request.url).origin;
+  }
+  if (origin === "null") return true;
+  return site === "cross-site";
 }
 
 function serveStatic(file: string, method: string): Response {
@@ -292,6 +327,13 @@ export function createAppHandler(
         if (file) return serveStatic(file, method);
       }
 
+      if (options.csrfProtection !== false && isCrossSiteRequest(request, options.allowedOrigins)) {
+        return new Response("Forbidden: cross-site request", {
+          status: 403,
+          headers: { "Content-Type": "text/plain; charset=utf-8", ...SECURITY_HEADERS },
+        });
+      }
+
       const apiMatch = matchRoutes(apiRoutes, pathname);
       if (apiMatch) {
         return await handleApi(request, url, apiMatch.route, apiMatch.params);
@@ -310,6 +352,12 @@ export function createAppHandler(
         ? new Response(null, { status: res.status, headers: res.headers })
         : res;
     } catch (error) {
+      if (isPayloadTooLarge(error)) {
+        return new Response("Payload Too Large", {
+          status: 413,
+          headers: { "Content-Type": "text/plain; charset=utf-8", ...SECURITY_HEADERS },
+        });
+      }
       console.error("[ionic] request failed:", error);
       const detail =
         options.dev && error instanceof Error ? `\n${error.stack ?? error.message}` : "";
