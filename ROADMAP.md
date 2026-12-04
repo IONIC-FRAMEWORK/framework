@@ -8,23 +8,27 @@ Canonical detail: [docs/roadmap.md](docs/roadmap.md) · Architecture lock: [docs
 |-------|-------|--------|
 | 1 Architecture | Monorepo, contracts, IR, docs | **Complete** |
 | 1b Architecture design | MASTER + topic docs | **Complete** |
-| 2 CLI | create, doctor, build (route manifest), **dev SSR**, benchmark | **In progress** (dev works) |
-| 3 Compiler | Parse → IR → optimize → emit → AppManifest | **Scaffold complete** |
+| 2 CLI | create, doctor, build, dev (SSR), deploy | **Working** (no HMR) |
+| 3 Compiler | esbuild production build (done); IR pipeline | **Partial** |
 | 4 Runtime | JSX, mount, hydrate, serializers | **Complete** |
 | 5 Signals | signal / computed / effect | **Complete** |
 | 6 Router | File-based routing | **Complete** |
-| 7 Server | Streaming SSR + HTTP `createServer` / app handler | **Partial** (SSR + HTTP done; RequestContext pending) |
-| 8 Database | ORM facade + adapters | **Scaffold complete** |
-| 9 Auth | Providers, sessions, RBAC | **Scaffold complete** |
-| 10 Deploy | `ionic deploy` adapters | **Scaffold complete** |
-| 11 AI | Providers + CLI contracts | **Scaffold complete** |
+| 7 Server | SSR + HTTP + pages/API/static | **Working** (middleware pending) |
+| 8 Database | SQLite + ORM facade (done); other drivers | **Partial** |
+| 9 Auth | JWT + hashing (done); login/session/OAuth | **Partial** |
+| 10 Deploy | Docker + systemd (done); hosted targets | **Partial** |
+| 11 AI | Anthropic/OpenAI-compatible/local (done); tools | **Partial** |
 | 12 Docs | Docs site, search, playground | **Structure complete** (site pending) |
 
 ## Near-term priorities
 
-1. Phase 3 compiler (client/SSR emit for production `ionic build`)
-2. `RequestContext` + static `public/` serving
-3. First npm publish of implemented packages (see [VERSIONING.md](VERSIONING.md))
+1. First npm publish of working packages (maintainer approval required)
+2. Client hydration + dev HMR
+3. Request middleware / RequestContext, cookies, sessions
+4. Postgres driver; auth login/session engine
+5. Compiler IR pipeline (JSX transform, route-level code splitting)
+
+See [docs/STATUS.md](docs/STATUS.md) for per-feature status.
 
 ## Out of scope for 0.1.x
 

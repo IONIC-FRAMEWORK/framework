@@ -23,6 +23,7 @@ export async function runBuild(root) {
       cwd: root,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
+      shell: process.platform === "win32", // .cmd shims need a shell on Windows (Node >= 20.12)
     });
   } catch (err) {
     const ms = performance.now() - start;

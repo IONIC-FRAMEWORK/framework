@@ -12,17 +12,30 @@
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "lint": "turbo run lint",
+    "lint": "eslint .",
     "clean": "turbo run clean",
     "bench": "node benchmarks/run.mjs",
     "ionic": "node packages/cli/dist/bin/ionic.js",
-    "verify:phase1": "node scripts/verify-phase1.mjs"
+    "test:e2e": "vitest run -c vitest.e2e.config.ts",
+    "verify:phase1": "node scripts/verify-phase1.mjs",
+    "format": "prettier --write \"packages/*/src/**/*.ts\" \"tests/**/*.ts\" \"examples/**/*.ts\"",
+    "format:check": "prettier --check \"packages/*/src/**/*.ts\" \"tests/**/*.ts\" \"examples/**/*.ts\"",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "pnpm build && changeset publish",
+    "ci": "pnpm build && pnpm typecheck && pnpm lint && pnpm test && pnpm test:e2e && pnpm verify:phase1"
   },
   "devDependencies": {
+    "@changesets/cli": "^2",
+    "@eslint/js": "^9",
     "@ionicfw/cli": "workspace:*",
     "@types/node": "^22.10.2",
-    "typescript": "^5.7.2",
+    "eslint": "^9",
+    "globals": "^17.15.0",
+    "prettier": "^3",
     "turbo": "^2.3.3",
-    "vitest": "^2.1.8"
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8",
+    "vitest": "^5.1.2"
   }
 }

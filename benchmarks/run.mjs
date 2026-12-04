@@ -15,6 +15,7 @@ import { runMemory } from "./cases/memory.mjs";
 import { runSsr } from "./cases/ssr.mjs";
 import { runRouter } from "./cases/router.mjs";
 import { runSignals } from "./cases/signals.mjs";
+import { runHttp } from "./cases/http.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -28,6 +29,7 @@ const CASES = {
   ssr: runSsr,
   router: runRouter,
   signals: runSignals,
+  http: runHttp,
 };
 
 function parseArgs(argv) {

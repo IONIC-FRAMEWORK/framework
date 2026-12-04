@@ -20,7 +20,7 @@ Full contributor guides: [docs/contributing/](docs/contributing/index.md).
 ```bash
 pnpm install
 pnpm build
-pnpm test
+pnpm test && pnpm test:e2e && pnpm lint
 pnpm verify:phase1
 ```
 
@@ -36,11 +36,11 @@ pnpm ionic --help
 - Respect the dependency allowlist enforced by `scripts/verify-phase1.mjs` and [docs/architecture/dependency-graph.md](docs/architecture/dependency-graph.md)
 - Prefer small, focused PRs with tests for behavior changes
 - Update `packages/*/docs/API.md` when public exports change
-- Scaffold packages (auth, database, ai, …) must keep **honest** errors — do not fake engines
+- Unimplemented features must throw honest `NOT_IMPLEMENTED` errors and be listed as Planned in [docs/STATUS.md](docs/STATUS.md) — never fake engines
 
 ## Versioning & releases
 
-See [VERSIONING.md](VERSIONING.md). Do not publish `@ionicfw/*` to npm until maintainers cut a release.
+See [VERSIONING.md](VERSIONING.md). Releases use Changesets (`pnpm changeset`); only maintainers publish.
 
 ## Security
 

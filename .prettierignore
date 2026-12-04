@@ -1,0 +1,7 @@
+dist
+.ionic
+node_modules
+pnpm-lock.yaml
+.turbo
+crates
+*.md

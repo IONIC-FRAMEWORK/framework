@@ -34,3 +34,18 @@ router.beforeEach((ctx) => {
 ## Next
 
 → [API: Router](../api/router.md) · [File routes example](../examples/file-routes.md)
+
+## Special files in `app/` (implemented)
+
+| File | Behaviour |
+|---|---|
+| `index.ts` / `page.ts` | page for the directory URL |
+| `about.ts` | `/about` |
+| `users/[id].ts` | `/users/:id` → `props.params.id` |
+| `docs/[...slug].ts`, `[[...slug]].ts` | catch-all / optional catch-all (`params.slug` is an array) |
+| `(group)/x.ts` | URL-invisible folder |
+| `layout.ts` | default export wraps all pages below it: `Layout({ children, params })` |
+| `route.ts` | HTTP handlers: export `GET`/`POST`/`PUT`/`PATCH`/`DELETE`; return a value (JSON) or a `Response`; other methods → 405 |
+| `_anything.ts` or `_folder/` | private: never routed (use for shared modules) |
+
+Pages receive `{ params, query, url }`. Files in `public/` are served at `/` (no dotfiles, traversal-safe).

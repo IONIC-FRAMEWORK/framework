@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `createAppHandler`: static `public/` serving (traversal-safe), `route.ts` API handlers, `layout.ts` wrapping, route params/query passed to pages
+- `@ionicfw/ai`: real Anthropic Messages, OpenAI-compatible and local (Ollama etc.) providers with streaming (plain `fetch`, no SDK); Google remains planned
+- `@ionicfw/database`: working SQLite adapter (`node:sqlite`) + parameterized ORM facade and transactions; other drivers remain planned
+- `@ionicfw/auth`: HS256 JWT issuer and scrypt password hashing; login/session engine still scaffold
+- `@ionicfw/deploy`: Dockerfile and systemd generators (`ionic deploy --target docker|vps`)
+- `@ionicfw/devtools`: diagnostics collector; `@ionicfw/ui`: theme/animation helpers
+- End-to-end test suite (`pnpm test:e2e`), ESLint, Prettier, Changesets, CI matrix, OpenSSF Scorecard workflow, `http` benchmark
+
+### Fixed
+
+- Production build now code-splits so routes share module instances; layouts/API routes are compiled
+- Server no longer leaks error messages in 500 responses; `localhost` binds loopback only
+- Malformed percent-encoding returns 404 instead of 500
+- `ionic build` refuses an output dir that contains the project; benchmark build case works on Windows
+- Dev dependencies upgraded (vitest 5): `pnpm audit` reports no vulnerabilities
+
 ### Changed
 
 - Maintainer pass: SSR identifier hardening, CLI validation, honest docs, shared unit tests

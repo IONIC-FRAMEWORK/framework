@@ -20,9 +20,9 @@ const allowedDeps = {
   auth: ["@ionicfw/server", "@ionicfw/shared"],
   deploy: ["@ionicfw/shared"],
   ai: ["@ionicfw/shared"],
-  cli: ["@ionicfw/shared"],
-  devtools: ["@ionicfw/runtime", "@ionicfw/shared"],
-  ui: ["@ionicfw/signals", "@ionicfw/runtime", "@ionicfw/shared"],
+  cli: ["@ionicfw/deploy", "@ionicfw/shared"],
+  devtools: ["@ionicfw/shared"],
+  ui: [],
 };
 
 const requiredDocs = [
