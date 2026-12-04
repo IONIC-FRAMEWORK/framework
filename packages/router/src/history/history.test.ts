@@ -35,8 +35,6 @@ describe("createMemoryHistory", () => {
   });
 
   it("toHref joins parts", () => {
-    expect(toHref({ pathname: "/a", search: "?q=1", hash: "#t" })).toBe(
-      "/a?q=1#t",
-    );
+    expect(toHref({ pathname: "/a", search: "?q=1", hash: "#t" })).toBe("/a?q=1#t");
   });
 });

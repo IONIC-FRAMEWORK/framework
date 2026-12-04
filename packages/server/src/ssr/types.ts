@@ -53,15 +53,11 @@ export interface IonicComponentMeta {
   readonly fallback?: Component;
 }
 
-export type ServerComponent<P extends object = Record<string, unknown>> =
-  Component<P> & {
-    readonly $$ionic?: IonicComponentMeta;
-  };
+export type ServerComponent<P extends object = Record<string, unknown>> = Component<P> & {
+  readonly $$ionic?: IonicComponentMeta;
+};
 
-export type Renderable =
-  | Child
-  | ServerComponent
-  | (() => Child | Promise<Child>);
+export type Renderable = Child | ServerComponent | (() => Child | Promise<Child>);
 
 export interface SSRRenderOptions {
   readonly requestUrl?: string;

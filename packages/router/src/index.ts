@@ -44,11 +44,7 @@ export {
 
 export { matchRoutes, matchRoute, splitPathname } from "./match/matcher.js";
 
-export {
-  createMemoryHistory,
-  createBrowserHistory,
-  toHref,
-} from "./history/history.js";
+export { createMemoryHistory, createBrowserHistory, toHref } from "./history/history.js";
 
 export { createRouter } from "./navigation/router.js";
 export { resolveRedirect, joinBase, stripBase } from "./navigation/redirect.js";
@@ -60,14 +56,6 @@ export {
 } from "./navigation/pipeline.js";
 
 export { prefetchRoute } from "./prefetch/prefetch.js";
-export {
-  resolveMeta,
-  applyMetaToDocument,
-  loadRouteModule,
-} from "./metadata/metadata.js";
+export { resolveMeta, applyMetaToDocument, loadRouteModule } from "./metadata/metadata.js";
 
-export {
-  createFileRouter,
-  discoverAppFiles,
-  createLegacyRouter,
-} from "./create-file-router.js";
+export { createFileRouter, discoverAppFiles, createLegacyRouter } from "./create-file-router.js";

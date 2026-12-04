@@ -1,8 +1,4 @@
-import {
-  CURRENT_VERSION,
-  FRAMEWORK_NAME,
-  createDiagnostic,
-} from "@ionicfw/shared";
+import { CURRENT_VERSION, FRAMEWORK_NAME, createDiagnostic } from "@ionicfw/shared";
 import { parseArgv, unknownCommandDiagnostic } from "./argv.js";
 import { loadConfig } from "./config.js";
 import { createContext } from "./context.js";
@@ -10,10 +6,7 @@ import { CliError, isCliError } from "./errors.js";
 import { createCorePlugin, PluginHost } from "./plugins.js";
 import type { CommandRegistry } from "./registry.js";
 import type { CliResult } from "./types.js";
-import {
-  exitCodeFromDiagnostics,
-  printDiagnostics,
-} from "../diagnostics/printer.js";
+import { exitCodeFromDiagnostics, printDiagnostics } from "../diagnostics/printer.js";
 import { createLogger } from "../logging/logger.js";
 import { getCliHelp } from "../commands/help.js";
 
@@ -117,10 +110,7 @@ export async function runCli(options: RunCliOptions): Promise<CliResult> {
     const diagnostics = result.diagnostics;
     printDiagnostics(diagnostics, logger);
 
-    const exitCode =
-      result.exitCode !== 0
-        ? result.exitCode
-        : exitCodeFromDiagnostics(diagnostics);
+    const exitCode = result.exitCode !== 0 ? result.exitCode : exitCodeFromDiagnostics(diagnostics);
 
     return {
       exitCode,
@@ -145,8 +135,7 @@ export async function runCli(options: RunCliOptions): Promise<CliResult> {
       };
     }
 
-    const message =
-      error instanceof Error ? error.message : `Unexpected error: ${String(error)}`;
+    const message = error instanceof Error ? error.message : `Unexpected error: ${String(error)}`;
     logger.error(message);
     if (parsed.flags.verbose && error instanceof Error && error.stack) {
       logger.debug(error.stack);

@@ -26,11 +26,7 @@ export function getCached(key: string): SSRRenderResult | null {
   return entry.result;
 }
 
-export function setCached(
-  key: string,
-  result: SSRRenderResult,
-  policy?: CachePolicy,
-): void {
+export function setCached(key: string, result: SSRRenderResult, policy?: CachePolicy): void {
   const ttl = policy?.ttlMs ?? 60_000;
   store.set(key, {
     result,

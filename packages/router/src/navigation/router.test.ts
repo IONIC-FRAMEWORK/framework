@@ -4,27 +4,15 @@ import { parseRoutesFromFiles } from "../parse/file-path.js";
 import { createRouter } from "./router.js";
 
 describe("createRouter", () => {
-  const files = [
-    "page.tsx",
-    "about.tsx",
-    "dashboard/users.tsx",
-    "users/[id].tsx",
-    "login.tsx",
-  ];
+  const files = ["page.tsx", "about.tsx", "dashboard/users.tsx", "users/[id].tsx", "login.tsx"];
 
-  function setup(extra?: {
-    guards?: boolean;
-    redirect?: boolean;
-    lazy?: boolean;
-  }) {
+  function setup(extra?: { guards?: boolean; redirect?: boolean; lazy?: boolean }) {
     const history = createMemoryHistory("/");
     let routes = parseRoutesFromFiles(files);
 
     if (extra?.redirect) {
       routes = routes.map((r) =>
-        r.path === "/login"
-          ? { ...r, redirect: "/dashboard/users" }
-          : r,
+        r.path === "/login" ? { ...r, redirect: "/dashboard/users" } : r,
       );
     }
 
@@ -45,9 +33,7 @@ describe("createRouter", () => {
     const nf = {
       path: "/__404",
       file: "__404.tsx",
-      segments: [
-        { kind: "static" as const, value: "__404" },
-      ],
+      segments: [{ kind: "static" as const, value: "__404" }],
       score: 0,
       layouts: [] as string[],
       groups: [] as string[],

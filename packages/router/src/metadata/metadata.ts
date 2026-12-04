@@ -4,9 +4,7 @@
 
 import type { MatchedRoute, RouteMeta, RouteModuleExports } from "../types.js";
 
-export async function resolveMeta(
-  match: MatchedRoute | null,
-): Promise<RouteMeta | null> {
+export async function resolveMeta(match: MatchedRoute | null): Promise<RouteMeta | null> {
   if (!match) return null;
   if (match.route.meta) return match.route.meta;
 
@@ -48,11 +46,7 @@ export function applyMetaToDocument(meta: RouteMeta | null): void {
   }
 }
 
-function upsertMeta(
-  name: string,
-  content: unknown,
-  attr: "name" | "property" = "name",
-): void {
+function upsertMeta(name: string, content: unknown, attr: "name" | "property" = "name"): void {
   if (typeof content !== "string" || typeof document === "undefined") return;
   let el = document.querySelector<HTMLMetaElement>(`meta[${attr}="${name}"]`);
   if (!el) {

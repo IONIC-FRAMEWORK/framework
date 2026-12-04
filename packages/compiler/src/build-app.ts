@@ -3,8 +3,16 @@
  * Uses esbuild (Phase 3 interim). Full IR pipeline remains separate.
  */
 
-import { mkdirSync, writeFileSync, cpSync, existsSync, rmSync } from "node:fs";
-import { dirname, join } from "node:path";
+import {
+  mkdirSync,
+  writeFileSync,
+  cpSync,
+  existsSync,
+  rmSync,
+  readdirSync,
+  statSync,
+} from "node:fs";
+import { join, relative, resolve, sep } from "node:path";
 import * as esbuild from "esbuild";
 import { err, ok, type Result } from "@ionicfw/shared";
 
@@ -46,6 +54,35 @@ function toJsOutFile(file: string): string {
   return file.replace(/\.(tsx|ts|jsx|js)$/i, ".js");
 }
 
+const SOURCE_RE = /\.(tsx|ts|jsx|js)$/i;
+
+/** All compilable source files under appDir (pages, layouts, route handlers). */
+function walkSources(dir: string, root: string, out: string[]): void {
+  for (const entry of readdirSync(dir)) {
+    if (entry === "node_modules" || entry.startsWith(".")) continue;
+    const full = join(dir, entry);
+    const st = statSync(full);
+    if (st.isDirectory()) walkSources(full, root, out);
+    else if (
+      st.isFile() &&
+      SOURCE_RE.test(entry) &&
+      !/\.d\.ts$/i.test(entry) &&
+      !/\.test\./i.test(entry)
+    ) {
+      out.push(relative(root, full).split(sep).join("/"));
+    }
+  }
+}
+
+function assertSafeOutDir(outDir: string, projectRoot: string, appDir: string): void {
+  const out = resolve(outDir);
+  const contains = (parent: string, child: string) =>
+    child === parent || child.startsWith(parent + sep);
+  if (contains(out, resolve(projectRoot)) || contains(out, resolve(appDir))) {
+    throw new Error(`Refusing to build into "${out}": it contains the project or app directory.`);
+  }
+}
+
 function ionicExternalPlugin(projectRoot: string): esbuild.Plugin {
   return {
     name: "ionicfw-external",
@@ -69,15 +106,14 @@ function ionicExternalPlugin(projectRoot: string): esbuild.Plugin {
 /**
  * Build an IONIC app for Node SSR production.
  */
-export async function buildApp(
-  options: BuildAppOptions,
-): Promise<Result<BuildAppResult, Error>> {
+export async function buildApp(options: BuildAppOptions): Promise<Result<BuildAppResult, Error>> {
   try {
     const outDir = options.outDir ?? join(options.projectRoot, ".ionic", "dist");
     const routesDir = join(outDir, "routes");
     const clientDir = join(outDir, "client");
     const buildId = `build-${Date.now()}`;
 
+    assertSafeOutDir(outDir, options.projectRoot, options.appDir);
     rmSync(outDir, { recursive: true, force: true });
     mkdirSync(routesDir, { recursive: true });
     mkdirSync(clientDir, { recursive: true });
@@ -85,34 +121,43 @@ export async function buildApp(
     const built: BuiltRoute[] = [];
 
     for (const route of options.routes) {
-      const entry = join(options.appDir, route.file);
-      if (!existsSync(entry)) {
+      if (!existsSync(join(options.appDir, route.file))) {
         return err(new Error(`Route source missing: ${route.file}`));
       }
-      const outFile = toJsOutFile(route.file);
-      const outfile = join(routesDir, outFile);
-      mkdirSync(dirname(outfile), { recursive: true });
+    }
 
-      await esbuild.build({
-        entryPoints: [entry],
-        outfile,
-        bundle: true,
-        platform: "node",
-        format: "esm",
-        target: "node20",
-        minify: options.minify ?? false,
-        sourcemap: true,
-        packages: "external",
-        plugins: [ionicExternalPlugin(options.projectRoot)],
-        logLevel: "silent",
-      });
+    // Compile every source file (pages, layouts, API route handlers) so the
+    // production server can discover them exactly like the dev server does.
+    const sources: string[] = [];
+    walkSources(options.appDir, options.appDir, sources);
+    const routeByFile = new Map(options.routes.map((r) => [r.file.split("\\").join("/"), r]));
 
-      built.push({
-        path: route.path,
-        file: outFile.replace(/\\/g, "/"),
-        outFile: outFile.replace(/\\/g, "/"),
-        score: route.score ?? 0,
-      });
+    // One build with code splitting: modules shared between routes (e.g. an
+    // in-memory store imported by a page and an API route) stay single instances.
+    // Shared chunks go to `_chunks/` � underscore directories are never routes.
+    await esbuild.build({
+      entryPoints: sources.map((f) => join(options.appDir, f)),
+      outdir: routesDir,
+      outbase: options.appDir,
+      chunkNames: "_chunks/[name]-[hash]",
+      splitting: true,
+      bundle: true,
+      platform: "node",
+      format: "esm",
+      target: "node20",
+      minify: options.minify ?? false,
+      sourcemap: true,
+      packages: "external",
+      plugins: [ionicExternalPlugin(options.projectRoot)],
+      logLevel: "silent",
+    });
+
+    for (const file of sources) {
+      const route = routeByFile.get(file);
+      if (route) {
+        const rel = toJsOutFile(file);
+        built.push({ path: route.path, file: rel, outFile: rel, score: route.score ?? 0 });
+      }
     }
 
     const clientEntryRel = "client/entry.js";
@@ -153,7 +198,7 @@ const routesDir = join(__dirname, "routes");
 const port = Number(process.env.PORT ?? ${port});
 const hostname = process.env.HOST ?? ${JSON.stringify(hostname)};
 
-const fetch = createAppHandler({ appDir: routesDir });
+const fetch = createAppHandler({ appDir: routesDir, publicDir: join(__dirname, "public") });
 const handle = await createServer({ port, hostname, fetch });
 console.log(\`[ionic] listening on \${handle.url}\`);
 `,

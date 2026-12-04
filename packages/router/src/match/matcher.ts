@@ -7,6 +7,14 @@
 
 import type { MatchedRoute, PathSegment, RouteParams, RouteRecord } from "../types.js";
 
+function safeDecode(part: string): string | null {
+  try {
+    return decodeURIComponent(part);
+  } catch {
+    return null;
+  }
+}
+
 function matchSegments(
   segments: readonly PathSegment[],
   parts: readonly string[],
@@ -27,7 +35,9 @@ function matchSegments(
 
     if (seg.kind === "dynamic") {
       if (j >= parts.length || parts[j] === "") return null;
-      params[seg.value] = decodeURIComponent(parts[j]!);
+      const decoded = safeDecode(parts[j]!);
+      if (decoded === null) return null;
+      params[seg.value] = decoded;
       i++;
       j++;
       continue;
@@ -35,15 +45,16 @@ function matchSegments(
 
     if (seg.kind === "catchAll") {
       if (j >= parts.length) return null;
-      params[seg.value] = parts.slice(j).map((p) => decodeURIComponent(p));
+      const decoded = parts.slice(j).map(safeDecode);
+      if (decoded.includes(null)) return null;
+      params[seg.value] = decoded as string[];
       return params;
     }
 
     if (seg.kind === "optionalCatchAll") {
-      params[seg.value] =
-        j < parts.length
-          ? parts.slice(j).map((p) => decodeURIComponent(p))
-          : [];
+      const decoded = parts.slice(j).map(safeDecode);
+      if (decoded.includes(null)) return null;
+      params[seg.value] = decoded as string[];
       return params;
     }
 
@@ -64,10 +75,7 @@ export function splitPathname(pathname: string): string[] {
  * Match a pathname against a pre-sorted route table.
  * Returns the first (most specific) match.
  */
-export function matchRoutes(
-  routes: readonly RouteRecord[],
-  pathname: string,
-): MatchedRoute | null {
+export function matchRoutes(routes: readonly RouteRecord[], pathname: string): MatchedRoute | null {
   const parts = splitPathname(pathname);
   for (let i = 0; i < routes.length; i++) {
     const route = routes[i]!;
@@ -86,9 +94,6 @@ export function matchRoutes(
 /**
  * Compatibility helper used by Phase 1 API.
  */
-export function matchRoute(
-  routes: readonly RouteRecord[],
-  pathname: string,
-): RouteRecord | null {
+export function matchRoute(routes: readonly RouteRecord[], pathname: string): RouteRecord | null {
   return matchRoutes(routes, pathname)?.route ?? null;
 }

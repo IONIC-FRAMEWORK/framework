@@ -22,23 +22,17 @@ export function renderHead(metadata: PageMetadata, lang = "en"): string {
   ];
 
   if (typeof metadata.description === "string") {
-    parts.push(
-      `<meta name="description" content="${escapeHtml(metadata.description)}">`,
-    );
+    parts.push(`<meta name="description" content="${escapeHtml(metadata.description)}">`);
   }
   if (typeof metadata.robots === "string") {
     parts.push(`<meta name="robots" content="${escapeHtml(metadata.robots)}">`);
   }
   if (typeof metadata.canonical === "string") {
-    parts.push(
-      `<link rel="canonical" href="${escapeHtml(metadata.canonical)}">`,
-    );
+    parts.push(`<link rel="canonical" href="${escapeHtml(metadata.canonical)}">`);
   }
   if (metadata.og && typeof metadata.og === "object") {
     for (const [key, value] of Object.entries(metadata.og)) {
-      parts.push(
-        `<meta property="og:${escapeHtml(key)}" content="${escapeHtml(value)}">`,
-      );
+      parts.push(`<meta property="og:${escapeHtml(key)}" content="${escapeHtml(value)}">`);
     }
   }
 

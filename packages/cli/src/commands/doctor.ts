@@ -3,12 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { CommandDefinition, CliResult } from "../core/types.js";
 
-const SECRET_KEYS = [
-  "DATABASE_URL",
-  "AUTH_SECRET",
-  "OPENAI_API_KEY",
-  "ANTHROPIC_API_KEY",
-] as const;
+const SECRET_KEYS = ["DATABASE_URL", "AUTH_SECRET", "OPENAI_API_KEY", "ANTHROPIC_API_KEY"] as const;
 
 function checkNodeEngine(): ReturnType<typeof createDiagnostic> {
   const major = Number.parseInt(process.versions.node.split(".")[0] ?? "0", 10);
@@ -81,10 +76,7 @@ function checkPackageJson(cwd: string): ReturnType<typeof createDiagnostic>[] {
   return out;
 }
 
-function checkAppDir(
-  cwd: string,
-  appDir: string,
-): ReturnType<typeof createDiagnostic> {
+function checkAppDir(cwd: string, appDir: string): ReturnType<typeof createDiagnostic> {
   const path = join(cwd, appDir);
   if (existsSync(path)) {
     return createDiagnostic({
@@ -200,9 +192,7 @@ export const doctorCommand: CommandDefinition = {
 
     const errors = checks.filter((d) => d.severity === "error").length;
     const warnings = checks.filter((d) => d.severity === "warning").length;
-    ctx.logger.success(
-      `Doctor finished — ${errors} error(s), ${warnings} warning(s)`,
-    );
+    ctx.logger.success(`Doctor finished — ${errors} error(s), ${warnings} warning(s)`);
 
     return {
       exitCode: errors > 0 ? 1 : 0,

@@ -1,10 +1,7 @@
 import { createDiagnostic } from "@ionicfw/shared";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import {
-  DEFAULT_IONIC_CONFIG,
-  type IonicConfig,
-} from "./types.js";
+import { DEFAULT_IONIC_CONFIG, type IonicConfig } from "./types.js";
 
 /**
  * Load IonicConfig from cwd. Zero-config: return defaults when no config file exists.
@@ -40,9 +37,7 @@ export function loadConfig(cwd: string): {
       appDir: typeof raw.appDir === "string" ? raw.appDir : DEFAULT_IONIC_CONFIG.appDir,
       server: {
         port:
-          typeof raw.server?.port === "number"
-            ? raw.server.port
-            : DEFAULT_IONIC_CONFIG.server.port,
+          typeof raw.server?.port === "number" ? raw.server.port : DEFAULT_IONIC_CONFIG.server.port,
         hostname:
           typeof raw.server?.hostname === "string"
             ? raw.server.hostname

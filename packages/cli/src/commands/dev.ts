@@ -19,6 +19,8 @@ async function importServer(cwd: string) {
         }) => Promise<{ url: string; close: () => Promise<void> }>;
         createAppHandler: (opts: {
           appDir: string;
+          publicDir?: string;
+          dev?: boolean;
         }) => (req: Request) => Promise<Response>;
       }>;
     }
@@ -69,7 +71,11 @@ export const devCommand: CommandDefinition = {
     }
 
     const { createServer, createAppHandler } = serverMod;
-    const fetch = createAppHandler({ appDir });
+    const fetch = createAppHandler({
+      appDir,
+      publicDir: join(ctx.cwd, "public"),
+      dev: true,
+    });
     const handle = await createServer({ port, hostname, fetch });
 
     ctx.logger.success(`Dev server ready at ${handle.url}`);

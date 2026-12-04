@@ -1,6 +1,12 @@
-/**
- * Placeholder page module for future file-based routing (Phase 6).
- * TSX transform arrives with the compiler (Phase 3).
- */
-export const route = "/" as const;
-export const title = "Hello IONIC" as const;
+import { h } from "@ionicfw/runtime";
+
+export const title = "Hello IONIC";
+
+export default function Home() {
+  return h(
+    "main",
+    null,
+    h("h1", null, "Hello IONIC"),
+    h("p", null, "Server-rendered with file-based routing."),
+  );
+}

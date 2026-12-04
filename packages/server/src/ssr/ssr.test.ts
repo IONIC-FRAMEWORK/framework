@@ -24,8 +24,7 @@ function SyncPage() {
   return h("main", null, h("p", null, "Sync"));
 }
 
-const ClientCounter: ServerComponent = () =>
-  h("button", { onClick: () => {} }, "Click");
+const ClientCounter: ServerComponent = () => h("button", { onClick: () => {} }, "Click");
 ClientCounter.$$ionic = { client: true, island: true };
 
 describe("renderPage", () => {
@@ -57,10 +56,9 @@ describe("renderPage", () => {
   });
 
   it("marks client islands for partial hydration", async () => {
-    const result = await renderPage(
-      () => h("div", null, h(ClientCounter, null)),
-      { partialHydration: true },
-    );
+    const result = await renderPage(() => h("div", null, h(ClientCounter, null)), {
+      partialHydration: true,
+    });
     expect(result.html).toContain("data-ionic-island=");
     expect(result.manifest.islands.length).toBeGreaterThan(0);
     expect(result.manifest.partial).toBe(true);
@@ -85,9 +83,7 @@ describe("renderPage", () => {
   });
 
   it("escapes HTML in text nodes", async () => {
-    const result = await renderPage(() =>
-      h("p", null, "<script>alert(1)</script>"),
-    );
+    const result = await renderPage(() => h("p", null, "<script>alert(1)</script>"));
     expect(result.html).toContain("&lt;script&gt;");
     expect(result.html).not.toContain("<script>alert(1)</script>");
   });
@@ -99,9 +95,9 @@ describe("renderPage", () => {
   });
 
   it("rejects unsafe bootstrapGlobal values", async () => {
-    await expect(
-      renderPage(SyncPage, { bootstrapGlobal: "x;alert(1)//" }),
-    ).rejects.toMatchObject({ code: "IONIC_SSR_BAD_IDENT" });
+    await expect(renderPage(SyncPage, { bootstrapGlobal: "x;alert(1)//" })).rejects.toMatchObject({
+      code: "IONIC_SSR_BAD_IDENT",
+    });
   });
 });
 
@@ -168,12 +164,7 @@ describe("complex page", () => {
   it("renders nested async layout with metadata and islands", async () => {
     async function Layout(props: { children?: unknown }) {
       const header = await Promise.resolve("Site");
-      return h(
-        "section",
-        null,
-        h("header", null, header),
-        props.children ?? null,
-      );
+      return h("section", null, h("header", null, header), props.children ?? null);
     }
 
     async function Page() {
@@ -181,11 +172,7 @@ describe("complex page", () => {
       return h(
         Layout,
         null,
-        h(
-          "ul",
-          null,
-          ...items.map((item) => h("li", { key: item }, item)),
-        ),
+        h("ul", null, ...items.map((item) => h("li", { key: item }, item))),
         h(ClientCounter, null),
       );
     }

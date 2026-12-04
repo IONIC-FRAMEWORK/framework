@@ -23,16 +23,53 @@ export interface IrProp {
  * Discriminated IR node union — fine-grained reactivity aware (not VDOM).
  */
 export type IrNode =
-  | { readonly kind: "component"; readonly name: string; readonly props: readonly IrProp[]; readonly children: readonly IrNode[]; readonly loc?: SourceLocation }
-  | { readonly kind: "element"; readonly tag: string; readonly props: readonly IrProp[]; readonly children: readonly IrNode[]; readonly loc?: SourceLocation }
+  | {
+      readonly kind: "component";
+      readonly name: string;
+      readonly props: readonly IrProp[];
+      readonly children: readonly IrNode[];
+      readonly loc?: SourceLocation;
+    }
+  | {
+      readonly kind: "element";
+      readonly tag: string;
+      readonly props: readonly IrProp[];
+      readonly children: readonly IrNode[];
+      readonly loc?: SourceLocation;
+    }
   | { readonly kind: "text"; readonly value: string; readonly loc?: SourceLocation }
   | { readonly kind: "static"; readonly value: unknown; readonly loc?: SourceLocation }
   | { readonly kind: "signal_read"; readonly id: string; readonly loc?: SourceLocation }
-  | { readonly kind: "signal_write"; readonly id: string; readonly value: IrNode; readonly loc?: SourceLocation }
-  | { readonly kind: "effect"; readonly deps: readonly string[]; readonly body: readonly IrNode[]; readonly loc?: SourceLocation }
-  | { readonly kind: "computed"; readonly id: string; readonly deps: readonly string[]; readonly body: IrNode; readonly loc?: SourceLocation }
-  | { readonly kind: "island"; readonly id: string; readonly children: readonly IrNode[]; readonly loc?: SourceLocation }
-  | { readonly kind: "fragment"; readonly children: readonly IrNode[]; readonly loc?: SourceLocation }
+  | {
+      readonly kind: "signal_write";
+      readonly id: string;
+      readonly value: IrNode;
+      readonly loc?: SourceLocation;
+    }
+  | {
+      readonly kind: "effect";
+      readonly deps: readonly string[];
+      readonly body: readonly IrNode[];
+      readonly loc?: SourceLocation;
+    }
+  | {
+      readonly kind: "computed";
+      readonly id: string;
+      readonly deps: readonly string[];
+      readonly body: IrNode;
+      readonly loc?: SourceLocation;
+    }
+  | {
+      readonly kind: "island";
+      readonly id: string;
+      readonly children: readonly IrNode[];
+      readonly loc?: SourceLocation;
+    }
+  | {
+      readonly kind: "fragment";
+      readonly children: readonly IrNode[];
+      readonly loc?: SourceLocation;
+    }
   | { readonly kind: "expression"; readonly code: string; readonly loc?: SourceLocation };
 
 export interface IrModule {

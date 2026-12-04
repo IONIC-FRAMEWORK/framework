@@ -26,7 +26,10 @@ const NON_ROUTE_BASENAMES = new Set([
 ]);
 
 export function normalizeFilePath(file: string): string {
-  return file.replace(/\\/g, "/").replace(/^\.?\/*/, "").replace(/^app\//, "");
+  return file
+    .replace(/\\/g, "/")
+    .replace(/^\.?\/*/, "")
+    .replace(/^app\//, "");
 }
 
 export function isLayoutFile(file: string): boolean {
@@ -50,7 +53,7 @@ export function isPageFile(file: string): boolean {
  * Tokens may include extension already stripped.
  */
 export function parseSegmentToken(token: string): PathSegment | null {
-  if (!token || token.startsWith("(") && token.endsWith(")")) {
+  if (!token || (token.startsWith("(") && token.endsWith(")"))) {
     return null; // route group — invisible
   }
 
@@ -137,9 +140,7 @@ export function resolveLayouts(
   allFiles: readonly string[] | ReadonlySet<string>,
 ): string[] {
   const fileSet =
-    allFiles instanceof Set
-      ? allFiles
-      : new Set([...allFiles].map(normalizeFilePath));
+    allFiles instanceof Set ? allFiles : new Set([...allFiles].map(normalizeFilePath));
   const norm = normalizeFilePath(pageFile);
   const parts = norm.split("/").filter(Boolean);
   const dirs = parts.slice(0, -1);
@@ -266,11 +267,7 @@ export function parseRoutesFromFiles(
 
   for (const file of normalized) {
     const lazy = loaders[file] ?? loaders[`app/${file}`];
-    const record = createRouteRecord(
-      file,
-      fileSet,
-      lazy ? { lazy } : undefined,
-    );
+    const record = createRouteRecord(file, fileSet, lazy ? { lazy } : undefined);
     if (record) routes.push(record);
   }
 

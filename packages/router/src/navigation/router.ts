@@ -7,11 +7,7 @@ import { matchRoutes } from "../match/matcher.js";
 import { createMemoryHistory, toHref } from "../history/history.js";
 import { prefetchRoute } from "../prefetch/prefetch.js";
 import { applyMetaToDocument, loadRouteModule, resolveMeta } from "../metadata/metadata.js";
-import {
-  normalizeHookResult,
-  runGuards,
-  runMiddleware,
-} from "./pipeline.js";
+import { normalizeHookResult, runGuards, runMiddleware } from "./pipeline.js";
 import { joinBase, resolveRedirect, stripBase } from "./redirect.js";
 import type {
   HistoryAdapter,
@@ -25,11 +21,7 @@ import type {
   RouterOptions,
 } from "../types.js";
 
-function toLocation(
-  pathname: string,
-  search: string,
-  hash: string,
-): LocationInfo {
+function toLocation(pathname: string, search: string, hash: string): LocationInfo {
   return {
     pathname,
     search,
@@ -42,8 +34,7 @@ export function createRouter(options: RouterOptions): IonicRouter {
   const routes = [...options.routes].sort(
     (a, b) => b.score - a.score || a.path.localeCompare(b.path),
   );
-  const history: HistoryAdapter =
-    options.history ?? createMemoryHistory("/");
+  const history: HistoryAdapter = options.history ?? createMemoryHistory("/");
   const base = options.base ?? "/";
   const notFound = options.notFound;
 
@@ -91,10 +82,7 @@ export function createRouter(options: RouterOptions): IonicRouter {
 
     // Prefetch never contends with navigation
     if (intent === "prefetch") {
-      const targetUrl = joinBase(
-        base,
-        to.startsWith("/") || to.includes("://") ? to : `/${to}`,
-      );
+      const targetUrl = joinBase(base, to.startsWith("/") || to.includes("://") ? to : `/${to}`);
       const parsed = new URL(targetUrl, "http://ionic.local");
       const pathname = parsed.pathname || "/";
       await prefetchRoute(routes, pathname, base);
@@ -130,10 +118,7 @@ export function createRouter(options: RouterOptions): IonicRouter {
       };
     }
 
-    const targetUrl = joinBase(
-      base,
-      to.startsWith("/") || to.includes("://") ? to : `/${to}`,
-    );
+    const targetUrl = joinBase(base, to.startsWith("/") || to.includes("://") ? to : `/${to}`);
     const parsed = new URL(targetUrl, "http://ionic.local");
     const pathname = parsed.pathname || "/";
     const location = toLocation(pathname, parsed.search, parsed.hash);
@@ -176,9 +161,7 @@ export function createRouter(options: RouterOptions): IonicRouter {
 
     // Load lazy module (code splitting)
     let activeGuard = toMatch?.route.guard;
-    let activeMiddleware = toMatch?.route.middleware
-      ? [...toMatch.route.middleware]
-      : undefined;
+    let activeMiddleware = toMatch?.route.middleware ? [...toMatch.route.middleware] : undefined;
     let activeMeta = toMatch?.route.meta;
 
     if (toMatch) {
@@ -191,13 +174,10 @@ export function createRouter(options: RouterOptions): IonicRouter {
       }
       if (mod?.guard && !activeGuard) activeGuard = mod.guard;
       if (mod?.middleware && !activeMiddleware) {
-        activeMiddleware = Array.isArray(mod.middleware)
-          ? [...mod.middleware]
-          : [mod.middleware];
+        activeMiddleware = Array.isArray(mod.middleware) ? [...mod.middleware] : [mod.middleware];
       }
       if (mod?.meta && !activeMeta) {
-        activeMeta =
-          typeof mod.meta === "function" ? await mod.meta() : mod.meta;
+        activeMeta = typeof mod.meta === "function" ? await mod.meta() : mod.meta;
         (toMatch.route as { meta?: typeof activeMeta }).meta = activeMeta;
       }
     }
@@ -254,12 +234,7 @@ export function createRouter(options: RouterOptions): IonicRouter {
 
   const router: IonicRouter = {
     async push(to, options) {
-      return navigate(
-        to,
-        options?.replace ? "replace" : "push",
-        true,
-        options?.state,
-      );
+      return navigate(to, options?.replace ? "replace" : "push", true, options?.state);
     },
     async replace(to, state) {
       return navigate(to, "replace", true, state);

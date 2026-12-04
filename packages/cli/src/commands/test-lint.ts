@@ -17,11 +17,7 @@ function readScripts(cwd: string): Record<string, string> {
   }
 }
 
-function runScript(
-  cwd: string,
-  command: string,
-  args: readonly string[],
-): Promise<number> {
+function runScript(cwd: string, command: string, args: readonly string[]): Promise<number> {
   return new Promise((resolve) => {
     const child = spawn(command, [...args], {
       cwd,
@@ -56,12 +52,7 @@ export const testCommand: CommandDefinition = {
 
     if (hasVitest) {
       ctx.logger.info("Running vitest…");
-      const code = await runScript(ctx.cwd, "pnpm", [
-        "exec",
-        "vitest",
-        "run",
-        ...ctx.positional,
-      ]);
+      const code = await runScript(ctx.cwd, "pnpm", ["exec", "vitest", "run", ...ctx.positional]);
       return {
         exitCode: code === 0 ? 0 : 1,
         diagnostics: ctx.diagnostics,
@@ -73,7 +64,7 @@ export const testCommand: CommandDefinition = {
         code: "IONIC_CLI_TEST01",
         severity: "error",
         message: "No test runner detected.",
-        hint: "Add vitest or a package.json \"test\" script.",
+        hint: 'Add vitest or a package.json "test" script.',
         fixes: [{ title: "Add vitest", fixId: "add-vitest" }],
       }),
     );
@@ -105,12 +96,7 @@ export const lintCommand: CommandDefinition = {
 
     if (hasEslint) {
       ctx.logger.info("Running eslint…");
-      const code = await runScript(ctx.cwd, "pnpm", [
-        "exec",
-        "eslint",
-        ".",
-        ...ctx.positional,
-      ]);
+      const code = await runScript(ctx.cwd, "pnpm", ["exec", "eslint", ".", ...ctx.positional]);
       return {
         exitCode: code === 0 ? 0 : 1,
         diagnostics: ctx.diagnostics,
@@ -122,7 +108,7 @@ export const lintCommand: CommandDefinition = {
         code: "IONIC_CLI_LINT01",
         severity: "warning",
         message: "No linter configured yet.",
-        hint: "Add eslint or a package.json \"lint\" script. Framework lint defaults arrive in a later phase.",
+        hint: 'Add eslint or a package.json "lint" script. Framework lint defaults arrive in a later phase.',
       }),
     );
     // Warning-only: not a hard failure for zero-config projects

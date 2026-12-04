@@ -48,8 +48,7 @@ export const upgradeCommand: CommandDefinition = {
       createDiagnostic({
         code: "IONIC_CLI_UP03",
         severity: "info",
-        message:
-          "Automatic registry upgrade is deferred until packages are published to npm.",
+        message: "Automatic registry upgrade is deferred until packages are published to npm.",
         hint: "In this monorepo, bump versions via the workspace and pnpm install.",
       }),
     );

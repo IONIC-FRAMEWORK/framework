@@ -7,13 +7,7 @@
 
 import type { Result } from "@ionicfw/shared";
 import { err, notImplemented } from "@ionicfw/shared";
-import type {
-  EmitResult,
-  EmitTarget,
-  IonicIR,
-  OptimizationFlags,
-  ParseResult,
-} from "./ir.js";
+import type { EmitResult, EmitTarget, IonicIR, OptimizationFlags, ParseResult } from "./ir.js";
 
 export interface CompilerOptions {
   readonly rootDir: string;
@@ -90,9 +84,7 @@ export function createCompilerPipeline(
       // Pipeline wiring exists; stages throw notImplemented until Phase 3.
       void options;
       return err(
-        new Error(
-          "@ionicfw/compiler: compile() is not implemented yet. Planned for Phase 3.",
-        ),
+        new Error("@ionicfw/compiler: compile() is not implemented yet. Planned for Phase 3."),
       );
     },
   };

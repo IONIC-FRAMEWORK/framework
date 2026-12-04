@@ -2,20 +2,26 @@
   "name": "@ionicfw/example-hello-world",
   "private": true,
   "version": "0.1.0",
-  "description": "Empty app shell for IONIC Framework examples (filled in later phases)",
+  "description": "Working IONIC example: layout, dynamic route, JSON API route, static files",
   "type": "module",
   "scripts": {
-    "build": "node -e \"import('node:fs').then(fs=>{fs.mkdirSync('dist',{recursive:true});fs.writeFileSync('dist/.gitkeep','')})\"",
+    "dev": "node ../../packages/cli/dist/bin/ionic.js dev",
+    "build": "node ../../packages/cli/dist/bin/ionic.js build",
+    "start": "node .ionic/dist/server.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "echo \"no tests yet\"",
-    "lint": "echo \"lint deferred\"",
-    "clean": "echo \"clean ok\""
+    "test": "echo \"covered by tests/e2e at the repo root\"",
+    "lint": "echo \"linted from the repo root\"",
+    "clean": "node -e \"require('node:fs').rmSync('.ionic',{recursive:true,force:true})\""
   },
   "dependencies": {
+    "@ionicfw/compiler": "workspace:*",
+    "@ionicfw/router": "workspace:*",
     "@ionicfw/runtime": "workspace:*",
+    "@ionicfw/server": "workspace:*",
     "@ionicfw/signals": "workspace:*"
   },
   "devDependencies": {
+    "@ionicfw/cli": "workspace:*",
     "typescript": "^5.7.2"
   }
 }

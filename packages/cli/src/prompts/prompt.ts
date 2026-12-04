@@ -52,8 +52,7 @@ export async function select<T extends string>(
   choices: readonly { value: T; label: string }[],
   options: PromptOptions & { defaultValue?: T } = {},
 ): Promise<T> {
-  const fallback =
-    options.defaultValue ?? choices[0]?.value ?? ("" as T);
+  const fallback = options.defaultValue ?? choices[0]?.value ?? ("" as T);
 
   if (options.yes) return fallback;
   if (!input.isTTY || !output.isTTY) return fallback;

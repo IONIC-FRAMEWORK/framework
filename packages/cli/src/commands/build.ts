@@ -19,14 +19,7 @@ async function importRouter(cwd: string) {
 }
 
 async function importCompiler(cwd: string) {
-  const file = join(
-    cwd,
-    "node_modules",
-    "@ionicfw",
-    "compiler",
-    "dist",
-    "index.js",
-  );
+  const file = join(cwd, "node_modules", "@ionicfw", "compiler", "dist", "index.js");
   if (!existsSync(file)) {
     throw new Error(
       "Cannot find @ionicfw/compiler — add it to dependencies and run ionic install.",
@@ -42,13 +35,16 @@ async function importCompiler(cwd: string) {
       port?: number;
       hostname?: string;
     }) => Promise<
-      | { ok: true; value: {
-          outDir: string;
-          routes: readonly unknown[];
-          serverEntry: string;
-          manifestPath: string;
-          buildId: string;
-        } }
+      | {
+          ok: true;
+          value: {
+            outDir: string;
+            routes: readonly unknown[];
+            serverEntry: string;
+            manifestPath: string;
+            buildId: string;
+          };
+        }
       | { ok: false; error: Error }
     >;
   }>;
@@ -125,7 +121,7 @@ export const buildCommand: CommandDefinition = {
           code: "IONIC_CLI_BUILD05",
           severity: "error",
           message: err instanceof Error ? err.message : String(err),
-          hint: "Add \"@ionicfw/compiler\": \"workspace:*\" (or file link) and run ionic install.",
+          hint: 'Add "@ionicfw/compiler": "workspace:*" (or file link) and run ionic install.',
         }),
       );
       return { exitCode: 1, diagnostics: ctx.diagnostics };
@@ -139,9 +135,7 @@ export const buildCommand: CommandDefinition = {
       routes,
       minify: false,
       port: ctx.config.server.port,
-      hostname: ctx.config.server.hostname === "localhost"
-        ? "0.0.0.0"
-        : ctx.config.server.hostname,
+      hostname: ctx.config.server.hostname === "localhost" ? "0.0.0.0" : ctx.config.server.hostname,
     });
 
     if (!result.ok) {
@@ -177,9 +171,7 @@ Or from package.json:
     });
 
     ctx.logger.success(`Production build → ${result.value.outDir}`);
-    ctx.logger.info(
-      `${result.value.routes.length} route(s) · server ${result.value.serverEntry}`,
-    );
+    ctx.logger.info(`${result.value.routes.length} route(s) · server ${result.value.serverEntry}`);
     ctx.logger.info("Start with: node .ionic/dist/server.mjs");
 
     return { exitCode: 0, diagnostics: ctx.diagnostics };

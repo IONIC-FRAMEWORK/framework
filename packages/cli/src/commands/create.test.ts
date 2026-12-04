@@ -63,9 +63,7 @@ describe("ionic create + doctor", () => {
       registry: createDefaultRegistry(),
     });
     expect(second.exitCode).toBe(1);
-    expect(second.diagnostics.some((d) => d.code === "IONIC_CLI_CREATE02")).toBe(
-      true,
-    );
+    expect(second.diagnostics.some((d) => d.code === "IONIC_CLI_CREATE02")).toBe(true);
   });
 
   it("fails create on invalid project name", async () => {
@@ -78,9 +76,7 @@ describe("ionic create + doctor", () => {
       registry: createDefaultRegistry(),
     });
     expect(result.exitCode).toBe(1);
-    expect(result.diagnostics.some((d) => d.code === "IONIC_CLI_CREATE01")).toBe(
-      true,
-    );
+    expect(result.diagnostics.some((d) => d.code === "IONIC_CLI_CREATE01")).toBe(true);
   });
 
   it("refuses create inside the framework monorepo without --force", async () => {
@@ -92,9 +88,7 @@ describe("ionic create + doctor", () => {
       registry: createDefaultRegistry(),
     });
     expect(result.exitCode).toBe(1);
-    expect(result.diagnostics.some((d) => d.code === "IONIC_CLI_CREATE03")).toBe(
-      true,
-    );
+    expect(result.diagnostics.some((d) => d.code === "IONIC_CLI_CREATE03")).toBe(true);
   });
 
   it("prints help with exit 0", async () => {

@@ -44,10 +44,7 @@ describe("matchRoutes", () => {
 
   it("matches optional catch-all empty and filled", () => {
     expect(matchRoutes(routes, "/blog")?.params.slug).toEqual([]);
-    expect(matchRoutes(routes, "/blog/2024/post")?.params.slug).toEqual([
-      "2024",
-      "post",
-    ]);
+    expect(matchRoutes(routes, "/blog/2024/post")?.params.slug).toEqual(["2024", "post"]);
   });
 
   it("returns null for unknown paths", () => {

@@ -8,13 +8,7 @@ import { parseRoutesFromFiles } from "./parse/file-path.js";
 import { matchRoute as matchRouteRecord } from "./match/matcher.js";
 import { createRouter } from "./navigation/router.js";
 import { createMemoryHistory } from "./history/history.js";
-import type {
-  HistoryAdapter,
-  IonicRouter,
-  LazyModule,
-  RouteRecord,
-  Router,
-} from "./types.js";
+import type { HistoryAdapter, IonicRouter, LazyModule, RouteRecord, Router } from "./types.js";
 
 export interface FileRouterOptions {
   /** Absolute or relative path to the app directory */
@@ -64,14 +58,10 @@ export function discoverAppFiles(appDir: string): string[] {
 /**
  * Create a fully configured IonicRouter from an app directory or file list.
  */
-export function createFileRouter(
-  options: FileRouterOptions | string = {},
-): IonicRouter {
-  const opts: FileRouterOptions =
-    typeof options === "string" ? { appDir: options } : options;
+export function createFileRouter(options: FileRouterOptions | string = {}): IonicRouter {
+  const opts: FileRouterOptions = typeof options === "string" ? { appDir: options } : options;
 
-  const files =
-    opts.files ?? (opts.appDir ? discoverAppFiles(opts.appDir) : []);
+  const files = opts.files ?? (opts.appDir ? discoverAppFiles(opts.appDir) : []);
 
   const routes = parseRoutesFromFiles(files, {
     ...(opts.lazyLoaders ? { lazyLoaders: opts.lazyLoaders } : {}),

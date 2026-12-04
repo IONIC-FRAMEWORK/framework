@@ -17,15 +17,11 @@ function parseUrl(path: string): Omit<HistoryLocation, "state"> {
   }
 }
 
-export function createMemoryHistory(
-  initial = "/",
-): HistoryAdapter {
+export function createMemoryHistory(initial = "/"): HistoryAdapter {
   let loc: HistoryLocation = { ...parseUrl(initial), state: null };
   const stack: HistoryLocation[] = [{ ...loc }];
   let index = 0;
-  const listeners = new Set<
-    (loc: HistoryLocation, action: "push" | "replace" | "pop") => void
-  >();
+  const listeners = new Set<(loc: HistoryLocation, action: "push" | "replace" | "pop") => void>();
 
   const emit = (action: "push" | "replace" | "pop") => {
     for (const l of listeners) l(loc, action);
@@ -78,9 +74,7 @@ export function createBrowserHistory(): HistoryAdapter {
     return createMemoryHistory("/");
   }
 
-  const listeners = new Set<
-    (loc: HistoryLocation, action: "push" | "replace" | "pop") => void
-  >();
+  const listeners = new Set<(loc: HistoryLocation, action: "push" | "replace" | "pop") => void>();
 
   const read = (): HistoryLocation => ({
     pathname: window.location.pathname || "/",

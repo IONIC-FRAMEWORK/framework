@@ -19,9 +19,7 @@ export class CommandRegistry {
   }
 
   list(): readonly CommandDefinition[] {
-    return [...this.commands.values()].sort((a, b) =>
-      a.name.localeCompare(b.name),
-    );
+    return [...this.commands.values()].sort((a, b) => a.name.localeCompare(b.name));
   }
 
   has(name: string): boolean {
@@ -29,9 +27,7 @@ export class CommandRegistry {
   }
 }
 
-export function createRegistry(
-  commands: readonly CommandDefinition[],
-): CommandRegistry {
+export function createRegistry(commands: readonly CommandDefinition[]): CommandRegistry {
   const registry = new CommandRegistry();
   for (const command of commands) {
     registry.register(command);

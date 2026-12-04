@@ -3,7 +3,7 @@
  */
 
 import type { Renderable, StreamRenderOptions } from "./types.js";
-import { renderPage, renderPageBody } from "./renderer.js";
+import { renderPageBody } from "./renderer.js";
 import { resolveMetadata, renderDocumentClose, renderHead, renderHeadClose } from "./metadata.js";
 import { createPayload, renderPayloadScript } from "./serializer.js";
 import { generateClientBootstrap } from "./client-runtime.js";
@@ -28,9 +28,7 @@ export async function* streamPage(
       ...(options.partialHydration !== undefined
         ? { partialHydration: options.partialHydration }
         : {}),
-      ...(options.clientEntry !== undefined
-        ? { clientEntry: options.clientEntry }
-        : {}),
+      ...(options.clientEntry !== undefined ? { clientEntry: options.clientEntry } : {}),
     };
     const { body, manifest } = await renderPageBody(root, bodyOpts);
     return { body, manifest };
@@ -45,10 +43,7 @@ export async function* streamPage(
   yield streamed.body;
   yield `</div>`;
 
-  const payload = createPayload(
-    options.serializeData ? await options.serializeData() : null,
-    {},
-  );
+  const payload = createPayload(options.serializeData ? await options.serializeData() : null, {});
   yield renderPayloadScript(payload);
   yield generateClientBootstrap(streamed.manifest, payload, {
     globalName: options.bootstrapGlobal ?? "__IONIC__",
@@ -113,16 +108,10 @@ export async function renderToResponse(
 /**
  * Buffered render — same output as stream but single string (tests / simple handlers).
  */
-export async function renderPageStreaming(
-  root: Renderable,
-  options: StreamRenderOptions = {},
-) {
+export async function renderPageStreaming(root: Renderable, options: StreamRenderOptions = {}) {
   const html = await collectStream(root, options);
   const metadata = await resolveMetadata(options.metadata);
-  const payload = createPayload(
-    options.serializeData ? await options.serializeData() : null,
-    {},
-  );
+  const payload = createPayload(options.serializeData ? await options.serializeData() : null, {});
   return {
     html,
     metadata,

@@ -50,10 +50,7 @@ export function stripNonSerializable(value: unknown): unknown {
   return out;
 }
 
-export function renderPayloadScript(
-  payload: SerializedPayload,
-  id = "ionic-state",
-): string {
+export function renderPayloadScript(payload: SerializedPayload, id = "ionic-state"): string {
   const safeId = assertHtmlId(id, "payload script id");
   const json = serializeValue(payload);
   if (UNSAFE.test(json)) {

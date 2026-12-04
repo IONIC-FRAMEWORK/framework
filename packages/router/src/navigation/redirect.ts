@@ -31,7 +31,7 @@ export function stripBase(base: string | undefined, pathname: string): string {
   const b = base.replace(/\/$/, "");
   if (pathname.startsWith(b)) {
     const rest = pathname.slice(b.length);
-    return rest.startsWith("/") ? rest : `/${rest}` || "/";
+    return rest.startsWith("/") ? rest : `/${rest}`;
   }
   return pathname || "/";
 }

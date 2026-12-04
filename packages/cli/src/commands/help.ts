@@ -1,13 +1,7 @@
 import type { CommandRegistry } from "../core/registry.js";
 
 export function getCliHelp(registry?: CommandRegistry): string {
-  const lines = [
-    "IONIC Framework CLI",
-    "",
-    "Usage: ionic <command> [options]",
-    "",
-    "Commands:",
-  ];
+  const lines = ["IONIC Framework CLI", "", "Usage: ionic <command> [options]", "", "Commands:"];
 
   const commands = registry?.list() ?? [];
   if (commands.length === 0) {

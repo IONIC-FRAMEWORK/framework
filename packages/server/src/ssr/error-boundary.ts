@@ -15,13 +15,9 @@ export class SSRError extends Error {
   }
 }
 
-export function renderErrorFallback(
-  error: unknown,
-  options: ErrorBoundaryFallback = {},
-): string {
+export function renderErrorFallback(error: unknown, options: ErrorBoundaryFallback = {}): string {
   const message =
-    options.message ??
-    (error instanceof Error ? error.message : "Something went wrong");
+    options.message ?? (error instanceof Error ? error.message : "Something went wrong");
   const status = options.status ?? 500;
   return `<div data-ionic-error="${status}" role="alert">${escapeHtml(message)}</div>`;
 }
@@ -37,16 +33,12 @@ export async function withErrorBoundary<T>(
   }
 }
 
-export function ErrorBoundary(props: {
-  children?: Child;
-  fallback?: Child;
-}): Child {
+export function ErrorBoundary(props: { children?: Child; fallback?: Child }): Child {
   try {
     return props.children ?? null;
   } catch (error) {
     if (props.fallback) return props.fallback;
-    const message =
-      error instanceof Error ? error.message : "Something went wrong";
+    const message = error instanceof Error ? error.message : "Something went wrong";
     return h("div", { role: "alert" }, message);
   }
 }

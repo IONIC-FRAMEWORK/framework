@@ -8,10 +8,7 @@ const SEVERITY_ORDER: Record<Diagnostic["severity"], number> = {
   hint: 3,
 };
 
-export function printDiagnostics(
-  diagnostics: readonly Diagnostic[],
-  logger: Logger,
-): void {
+export function printDiagnostics(diagnostics: readonly Diagnostic[], logger: Logger): void {
   const sorted = [...diagnostics].sort(
     (a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity],
   );
@@ -51,8 +48,6 @@ export function hasErrors(diagnostics: readonly Diagnostic[]): boolean {
   return diagnostics.some((d) => d.severity === "error");
 }
 
-export function exitCodeFromDiagnostics(
-  diagnostics: readonly Diagnostic[],
-): 0 | 1 {
+export function exitCodeFromDiagnostics(diagnostics: readonly Diagnostic[]): 0 | 1 {
   return hasErrors(diagnostics) ? 1 : 0;
 }

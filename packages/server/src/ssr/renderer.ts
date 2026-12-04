@@ -128,12 +128,7 @@ function renderProps(
 
 async function renderChildNode(child: Child, ctx: RenderContext): Promise<string> {
   const resolved = await resolveChild(child);
-  if (
-    resolved === null ||
-    resolved === undefined ||
-    resolved === false ||
-    resolved === true
-  ) {
+  if (resolved === null || resolved === undefined || resolved === false || resolved === true) {
     return "";
   }
   if (typeof resolved === "string" || typeof resolved === "number") {
@@ -156,9 +151,7 @@ async function renderComponent(
   ctx: RenderContext,
 ): Promise<string> {
   if (isClientComponent(Comp)) {
-    const { id, islandId } = ctx.registry.registerIsland(
-      Comp.name || "Component",
-    );
+    const { id, islandId } = ctx.registry.registerIsland(Comp.name || "Component");
     const loading = getLoadingComponent(Comp);
     const inner = loading
       ? await renderComponent(loading, {}, ctx)
@@ -192,10 +185,7 @@ async function renderVNode(vnode: VNode, ctx: RenderContext): Promise<string> {
   return `<${tag}${props}${marker}>${kids}</${tag}>`;
 }
 
-export async function renderAppTree(
-  root: Renderable,
-  ctx: RenderContext,
-): Promise<string> {
+export async function renderAppTree(root: Renderable, ctx: RenderContext): Promise<string> {
   return withErrorBoundary(async () => {
     if (typeof root === "function") {
       const out = (root as () => Child | Promise<Child>)();
@@ -219,20 +209,13 @@ export async function renderPage(
 
   const rootId = options.rootId ?? "ionic-root";
   const partial = options.partialHydration ?? true;
-  const registry = new HydrationRegistry(
-    rootId,
-    partial,
-    options.clientEntry,
-  );
+  const registry = new HydrationRegistry(rootId, partial, options.clientEntry);
   const ctx: RenderContext = { registry, partial };
 
   const metadata = await resolveMetadata(options.metadata);
   const lang = options.lang ?? metadata.lang ?? "en";
   const body = await renderAppTree(root, ctx);
-  const payload = createPayload(
-    options.serializeData ? await options.serializeData() : null,
-    {},
-  );
+  const payload = createPayload(options.serializeData ? await options.serializeData() : null, {});
   const manifest = registry.toManifest();
   const bootstrap = generateClientBootstrap(manifest, payload, {
     globalName: options.bootstrapGlobal ?? "__IONIC__",
@@ -261,11 +244,7 @@ export async function renderPageBody(
 ): Promise<{ body: string; manifest: HydrationManifest }> {
   const rootId = options.rootId ?? "ionic-root";
   const partial = options.partialHydration ?? true;
-  const registry = new HydrationRegistry(
-    rootId,
-    partial,
-    options.clientEntry,
-  );
+  const registry = new HydrationRegistry(rootId, partial, options.clientEntry);
   const ctx: RenderContext = { registry, partial };
   const body = await renderAppTree(root, ctx);
   return { body, manifest: registry.toManifest() };

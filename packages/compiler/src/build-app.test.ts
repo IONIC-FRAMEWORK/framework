@@ -48,12 +48,11 @@ export default function Page() {
 
     expect(existsSync(result.value.serverEntry)).toBe(true);
     expect(existsSync(result.value.manifestPath)).toBe(true);
-    expect(existsSync(join(result.value.outDir, "routes", "index.js"))).toBe(
-      true,
-    );
-    const manifest = JSON.parse(
-      readFileSync(result.value.manifestPath, "utf8"),
-    ) as { status: string; routes: unknown[] };
+    expect(existsSync(join(result.value.outDir, "routes", "index.js"))).toBe(true);
+    const manifest = JSON.parse(readFileSync(result.value.manifestPath, "utf8")) as {
+      status: string;
+      routes: unknown[];
+    };
     expect(manifest.status).toBe("ok");
     expect(manifest.routes).toHaveLength(1);
   });

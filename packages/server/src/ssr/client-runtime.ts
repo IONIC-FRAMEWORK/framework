@@ -20,10 +20,7 @@ export function generateClientBootstrap(
   payload: SerializedPayload,
   options: BootstrapOptions = {},
 ): string {
-  const globalName = assertJsIdent(
-    options.globalName ?? "__IONIC__",
-    "bootstrapGlobal",
-  );
+  const globalName = assertJsIdent(options.globalName ?? "__IONIC__", "bootstrapGlobal");
   const boot = {
     manifest,
     payload,

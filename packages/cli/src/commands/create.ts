@@ -49,15 +49,10 @@ function resolveDepSpec(
   packagesGlob: string | null;
 } {
   const frameworkRoot =
-    findFrameworkRoot(searchFrom) ??
-    findFrameworkRoot(projectRoot) ??
-    findFrameworkRootFromCli();
+    findFrameworkRoot(searchFrom) ?? findFrameworkRoot(projectRoot) ?? findFrameworkRootFromCli();
 
   if (frameworkRoot) {
-    const toPackages = relative(projectRoot, join(frameworkRoot, "packages")).replace(
-      /\\/g,
-      "/",
-    );
+    const toPackages = relative(projectRoot, join(frameworkRoot, "packages")).replace(/\\/g, "/");
     return {
       kind: "workspace",
       packagesGlob: `${toPackages}/*`,
@@ -69,7 +64,7 @@ function resolveDepSpec(
     kind: "semver",
     packagesGlob: null,
     specFor: () => "^0.1.0",
-    note: "@ionicfw/* is not on npm yet — need a local framework checkout linked to this CLI.",
+    note: "Using @ionicfw/* from the npm registry (^0.1.0).",
   };
 }
 
@@ -141,7 +136,7 @@ node .ionic/dist/server.mjs
 ionic dev
 \`\`\`
 
-> \`ionic dev\` is **not available yet** — it needs the compiler (Phase 3) and HTTP listener. See the framework [ROADMAP.md](https://github.com/IONIC-FRAMEWORK/framework/blob/main/ROADMAP.md).
+\`ionic dev\` serves \`app/\` with server-side rendering (no hot reload yet — restart to pick up changes). Client-side hydration is experimental. See the framework [ROADMAP.md](https://github.com/IONIC-FRAMEWORK/framework/blob/main/ROADMAP.md).
 
 Framework: https://github.com/IONIC-FRAMEWORK/framework
 `,
@@ -204,9 +199,7 @@ export const createCommand: CommandDefinition = {
   description: "Scaffold a new IONIC application",
   usage: "ionic create [name] [--force]",
   async run(ctx): Promise<CliResult> {
-    let name =
-      ctx.positional[0] ??
-      (await text("Project name", "my-app", { yes: ctx.yes }));
+    let name = ctx.positional[0] ?? (await text("Project name", "my-app", { yes: ctx.yes }));
 
     name = name.trim().replace(/\\/g, "/").split("/").filter(Boolean).pop() ?? name;
     if (!name || name.length > 64) {
@@ -276,18 +269,7 @@ export const createCommand: CommandDefinition = {
     }
 
     const deps = resolveDepSpec(target, ctx.cwd);
-    if (deps.kind === "semver") {
-      ctx.addDiagnostic(
-        createDiagnostic({
-          code: "IONIC_CLI_CREATE04",
-          severity: "error",
-          message:
-            "Cannot scaffold installable deps — @ionicfw/* is not on npm and no local framework checkout was found.",
-          hint: "From a clone: cd packages/cli && pnpm build && npm link — then re-run ionic create outside the monorepo.",
-        }),
-      );
-      return { exitCode: 1, diagnostics: ctx.diagnostics };
-    }
+    // semver mode: dependencies resolve from the npm registry (requires @ionicfw/* to be published).
 
     ctx.logger.info(`Creating project in ${target}`);
     mkdirSync(target, { recursive: true });

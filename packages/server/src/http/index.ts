@@ -2,18 +2,15 @@
  * Node HTTP listener + Fetch Request/Response bridge.
  */
 
-import { createServer as createHttpServer, type IncomingMessage, type ServerResponse } from "node:http";
+import {
+  createServer as createHttpServer,
+  type IncomingMessage,
+  type ServerResponse,
+} from "node:http";
 import type { Renderable, SSRRenderOptions } from "../ssr/types.js";
 import { renderPage, renderToResponse } from "../ssr/index.js";
 
-export type HttpMethod =
-  | "GET"
-  | "POST"
-  | "PUT"
-  | "PATCH"
-  | "DELETE"
-  | "HEAD"
-  | "OPTIONS";
+export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
 
 export interface IonicRequest {
   readonly method: HttpMethod;
@@ -36,10 +33,7 @@ export type RouteHandler = (
 ) => IonicResponse | Promise<IonicResponse> | unknown;
 
 export interface Middleware {
-  (
-    request: IonicRequest,
-    next: () => Promise<IonicResponse>,
-  ): Promise<IonicResponse>;
+  (request: IonicRequest, next: () => Promise<IonicResponse>): Promise<IonicResponse>;
 }
 
 export type FetchHandler = (request: Request) => Response | Promise<Response>;
@@ -96,9 +90,7 @@ async function writeResponse(res: ServerResponse, response: Response): Promise<v
  * Start the IONIC HTTP server (Node.js).
  * Resolves after the port is bound (supports `port: 0` for ephemeral).
  */
-export async function createServer(
-  options: ServerOptions = {},
-): Promise<ServerHandle> {
+export async function createServer(options: ServerOptions = {}): Promise<ServerHandle> {
   const port = options.port ?? 3000;
   const hostname = options.hostname ?? "localhost";
   const fetchHandler = options.fetch;
@@ -109,8 +101,9 @@ export async function createServer(
     );
   }
 
-  // Node on Windows often binds `localhost` to IPv6 only (::1). Prefer IPv4 for DX.
-  const listenHost = hostname === "localhost" ? "0.0.0.0" : hostname;
+  // `localhost` binds loopback IPv4 only (works on Windows where it may resolve to ::1,
+  // and never exposes a dev server to the network). Use hostname "0.0.0.0" to listen publicly.
+  const listenHost = hostname === "localhost" ? "127.0.0.1" : hostname;
 
   const server = createHttpServer((req, res) => {
     void (async () => {
@@ -135,10 +128,8 @@ export async function createServer(
   });
 
   const addr = server.address();
-  const actualPort =
-    typeof addr === "object" && addr !== null ? addr.port : port;
-  const displayHost =
-    hostname === "0.0.0.0" || listenHost === "0.0.0.0" ? "localhost" : hostname;
+  const actualPort = typeof addr === "object" && addr !== null ? addr.port : port;
+  const displayHost = hostname === "0.0.0.0" || listenHost === "0.0.0.0" ? "localhost" : hostname;
 
   return {
     url: `http://${displayHost}:${actualPort}`,

@@ -54,16 +54,15 @@ export function collectRouteGuards(match: MatchedRoute | null): RouteGuard[] {
   return [match.route.guard];
 }
 
-export function collectRouteMiddleware(
-  match: MatchedRoute | null,
-): RouteMiddleware[] {
+export function collectRouteMiddleware(match: MatchedRoute | null): RouteMiddleware[] {
   if (!match?.route.middleware) return [];
   return [...match.route.middleware];
 }
 
-export function normalizeHookResult(
-  result: void | false | { redirect: Redirect },
-): { allow: boolean; redirect?: string } {
+export function normalizeHookResult(result: void | false | { redirect: Redirect }): {
+  allow: boolean;
+  redirect?: string;
+} {
   if (result === false) return { allow: false };
   if (result && typeof result === "object" && "redirect" in result) {
     return { allow: false, redirect: resolveRedirect(result.redirect).to };

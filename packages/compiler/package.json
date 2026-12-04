@@ -1,7 +1,7 @@
 {
   "name": "@ionicfw/compiler",
   "version": "0.1.0",
-  "description": "Compiler: parse, IR, optimize, emit",
+  "description": "Compiler: parse, IR, optimize, emit (independent project; not affiliated with the Ionic mobile framework)",
   "type": "module",
   "license": "MIT",
   "exports": {
@@ -21,7 +21,6 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "lint": "echo \"lint: deferred — no ESLint config yet\"",
     "clean": "node --input-type=module -e \"import { rmSync } from 'node:fs'; rmSync('dist',{recursive:true,force:true})\"",
     "prepublishOnly": "pnpm run build"
   },
@@ -32,12 +31,31 @@
   "devDependencies": {
     "@types/node": "^22.10.2",
     "typescript": "^5.7.2",
-    "vitest": "^2.1.8"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=20"
   },
   "publishConfig": {
-    "access": "public"
-  }
+    "access": "public",
+    "provenance": true
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IONIC-FRAMEWORK/framework.git",
+    "directory": "packages/compiler"
+  },
+  "homepage": "https://github.com/IONIC-FRAMEWORK/framework#readme",
+  "bugs": {
+    "url": "https://github.com/IONIC-FRAMEWORK/framework/issues"
+  },
+  "keywords": [
+    "ionic-framework",
+    "ionicfw",
+    "ssr",
+    "typescript",
+    "signals",
+    "full-stack"
+  ],
+  "sideEffects": false
 }
