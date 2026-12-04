@@ -1,9 +1,10 @@
 import { h } from "@ionicfw/runtime";
-import { notes } from "../_data.js";
+import { listNotes } from "../_db.js";
 
 export const title = "Notes";
 
-export default function NotesPage() {
+export default async function NotesPage() {
+  const notes = await listNotes();
   return h(
     "main",
     null,
@@ -11,9 +12,7 @@ export default function NotesPage() {
     h(
       "ul",
       null,
-      ...[...notes.values()].map((n) =>
-        h("li", { key: n.id }, h("a", { href: `/notes/${n.id}` }, n.title)),
-      ),
+      ...notes.map((n) => h("li", { key: n.id }, h("a", { href: `/notes/${n.id}` }, n.title))),
     ),
   );
 }

@@ -44,9 +44,15 @@ importers:
 
   examples/hello-world:
     dependencies:
+      '@ionicfw/auth':
+        specifier: workspace:*
+        version: link:../../packages/auth
       '@ionicfw/compiler':
         specifier: workspace:*
         version: link:../../packages/compiler
+      '@ionicfw/database':
+        specifier: workspace:*
+        version: link:../../packages/database
       '@ionicfw/router':
         specifier: workspace:*
         version: link:../../packages/router

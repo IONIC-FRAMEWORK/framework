@@ -21,7 +21,7 @@
 
 ## Quick start (from a clone)
 
-Requires Node ≥ 22.5 and pnpm 9.
+Requires Node ≥ 22.13 and pnpm 9.
 
 ```bash
 git clone https://github.com/IONIC-FRAMEWORK/framework.git

@@ -62,27 +62,78 @@ describe("hello-world production build", () => {
   it("passes dynamic params to pages", async () => {
     const html = await (await fetch(`${base}/notes/2`)).text();
     expect(html).toContain("Routing");
+    expect(await (await fetch(`${base}/notes/abc`)).text()).toContain("Note not found");
     const missing = await (await fetch(`${base}/notes/999`)).text();
     expect(missing).toContain("Note not found");
   });
 
-  it("serves JSON API routes and shares state with pages", async () => {
+  it("serves the SQLite-backed JSON API", async () => {
     const list = await fetch(`${base}/api/notes`);
     expect(list.status).toBe(200);
     expect(((await list.json()) as unknown[]).length).toBe(2);
+    expect((await fetch(`${base}/api/notes`, { method: "DELETE" })).status).toBe(405);
+  });
 
-    const created = await fetch(`${base}/api/notes`, {
+  it("requires a valid JWT to write, and rejects bad credentials", async () => {
+    const anon = await fetch(`${base}/api/notes`, {
+      method: "POST",
+      body: JSON.stringify({ title: "x" }),
+    });
+    expect(anon.status).toBe(401);
+    const forged = await fetch(`${base}/api/notes`, {
+      method: "POST",
+      headers: { authorization: "Bearer eyJhbGciOiJub25lIn0.eyJzdWIiOiJkZW1vIn0." },
+      body: JSON.stringify({ title: "x" }),
+    });
+    expect(forged.status).toBe(401);
+    const bad = await fetch(`${base}/api/login`, {
+      method: "POST",
+      body: JSON.stringify({ username: "demo", password: "nope" }),
+    });
+    expect(bad.status).toBe(401);
+  });
+
+  it("login → create note → page renders it from SQLite, HTML-escaped", async () => {
+    const login = await fetch(`${base}/api/login`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ title: "From e2e" }),
+      body: JSON.stringify({ username: "demo", password: "demo-password" }),
+    });
+    expect(login.status).toBe(200);
+    const { accessToken } = (await login.json()) as { accessToken: string };
+    const created = await fetch(`${base}/api/notes`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${accessToken}` },
+      body: JSON.stringify({ title: "<img src=x onerror=alert(1)>", body: "from e2e" }),
     });
     expect(created.status).toBe(201);
-    // Same module instance across API route and page (code splitting works)
-    expect(await (await fetch(`${base}/notes`)).text()).toContain("From e2e");
+    const note = (await created.json()) as { id: number; author: string };
+    expect(note.author).toBe("demo");
+    const html = await (await fetch(`${base}/notes/${note.id}`)).text();
+    expect(html).toContain("&lt;img src=x onerror=alert(1)&gt;");
+    expect(html).not.toContain("<img src=x");
+    expect(await (await fetch(`${base}/notes`)).text()).toContain("&lt;img");
 
-    const bad = await fetch(`${base}/api/notes`, { method: "POST", body: "not json" });
-    expect(bad.status).toBe(400);
-    expect((await fetch(`${base}/api/notes`, { method: "DELETE" })).status).toBe(405);
+    const badInput = await fetch(`${base}/api/notes`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${accessToken}` },
+      body: "not json",
+    });
+    expect(badInput.status).toBe(400);
+  });
+
+  it("blocks cross-site POSTs (CSRF) and oversized bodies", async () => {
+    const csrf = await fetch(`${base}/api/login`, {
+      method: "POST",
+      headers: { origin: "https://evil.example" },
+      body: JSON.stringify({ username: "demo", password: "demo-password" }),
+    });
+    expect(csrf.status).toBe(403);
+    const big = await fetch(`${base}/api/login`, {
+      method: "POST",
+      body: "x".repeat(2 * 1024 * 1024),
+    });
+    expect(big.status).toBe(413);
   });
 
   it("serves public/ files and blocks path traversal", async () => {

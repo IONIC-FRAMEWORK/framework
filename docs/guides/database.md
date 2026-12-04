@@ -1,6 +1,6 @@
 # Database (SQLite)
 
-Status: **SQLite implemented**; Postgres/MySQL/MongoDB are planned (they throw `IONIC_DATABASE_NOT_IMPLEMENTED`). Requires Node ≥ 22.5 (`node:sqlite`, experimental in Node 22).
+Status: **SQLite implemented**; Postgres/MySQL/MongoDB are planned (they throw `IONIC_DATABASE_NOT_IMPLEMENTED`). Requires Node ≥ 22.13 (`node:sqlite`, experimental in Node 22).
 
 ```ts
 import { createDatabase } from "@ionicfw/database";

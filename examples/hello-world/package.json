@@ -2,7 +2,7 @@
   "name": "@ionicfw/example-hello-world",
   "private": true,
   "version": "0.1.0",
-  "description": "Working IONIC example: layout, dynamic route, JSON API route, static files",
+  "description": "Working IONIC example: SSR pages + layout, dynamic route, SQLite, JWT login, JSON API, static files",
   "type": "module",
   "scripts": {
     "dev": "node ../../packages/cli/dist/bin/ionic.js dev",
@@ -18,7 +18,9 @@
     "@ionicfw/router": "workspace:*",
     "@ionicfw/runtime": "workspace:*",
     "@ionicfw/server": "workspace:*",
-    "@ionicfw/signals": "workspace:*"
+    "@ionicfw/signals": "workspace:*",
+    "@ionicfw/database": "workspace:*",
+    "@ionicfw/auth": "workspace:*"
   },
   "devDependencies": {
     "@ionicfw/cli": "workspace:*",
