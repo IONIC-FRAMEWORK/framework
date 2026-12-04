@@ -14,4 +14,4 @@
 "@ionicfw/ui": minor
 ---
 
-Working end-to-end SSR workflow (file routes, layouts, params, API routes, static files), Anthropic/OpenAI-compatible/local AI providers, Docker/systemd deploy generators. Pre-1.0: APIs may change.
+First npm release (pre-1.0). Working SSR workflow: file routes, layouts, params, API routes, static files, CSRF/body-limit protections; SQLite database; JWT + scrypt auth primitives; Anthropic/OpenAI-compatible/local AI providers; Docker/systemd deploy generators. APIs may change before 1.0. Not affiliated with the Ionic mobile framework.

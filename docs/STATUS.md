@@ -10,12 +10,14 @@ Legend: **Implemented** = covered by automated tests · **Experimental** = runs,
 | Routing | client-side navigation in browser | Experimental | router tests (memory history) |
 | Server | SSR pages, API `route.ts`, static `public/`, 404/405/500 | Implemented | e2e |
 | Server | streaming SSR | Experimental | server tests |
-| Server | middleware / RequestContext | Planned | |
+| Server | CSRF origin check, 1 MiB body limit (413), security headers, no error leakage | Implemented | server security tests, e2e |
+| Server | middleware / RequestContext, cookies, rate limiting | Planned | |
 | Client | hydration of server HTML | Experimental | markers emitted; client entry only logs payload |
 | Reactivity | signal/computed/effect/batch | Implemented | signals tests, benchmarks |
 | Compiler | esbuild production build, code splitting | Implemented | e2e |
 | Compiler | IR → optimize → emit pipeline | Planned (scaffold) | |
-| Database | SQLite via `node:sqlite`, ORM facade, transactions | Implemented | database tests |
+| Database | SQLite via `node:sqlite` (Node ≥ 22.13), typed ORM facade, serialized transactions | Implemented | database tests, e2e |
+| Database | migrations, where-operators (`>`, `IN`, `LIKE`), relations | Planned | |
 | Database | Postgres, MySQL, MongoDB | Planned | throw `NOT_IMPLEMENTED` |
 | Auth | HS256 JWT, scrypt hashing | Implemented | auth tests |
 | Auth | login/session engine, OAuth, RBAC middleware | Planned (scaffold) | |

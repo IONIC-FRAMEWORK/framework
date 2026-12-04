@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- SSR: tag/attribute-name validation and `javascript:`/`vbscript:`/`data:text/html` URL blocking (XSS via prop spreading or user URLs)
+- Server: CSRF protection for state-changing requests, 1 MiB default body limit, streamed responses, 500 responses no longer echo `err.message`, `public/` symlinks cannot escape the directory
+- Hydration payload: `__proto__` keys can no longer replace an object's prototype
+- `ionic create`: removed `dangerouslyAllowAllBuilds=true`; only `esbuild` may run install scripts
+- CI: GitHub Actions pinned to commit SHAs; least-privilege workflow tokens; release workflow is manual-only
+
+### Fixed (audit)
+
+- Database: queries issued during an open transaction no longer join/roll back with it; failed connects are retried
+- Database: `createDatabase<{ model: Row }>()` typing works under `noUncheckedIndexedAccess`
+- `ionic create` scaffolds depend on the CLI's own version (was hard-coded `^0.1.0`)
+- Static-file check no longer slows every request (~3x on Windows)
+- Docs: Node requirement for SQLite corrected to 22.13; quick start rewritten against verified behaviour
+
 ### Added
 
 - `createAppHandler`: static `public/` serving (traversal-safe), `route.ts` API handlers, `layout.ts` wrapping, route params/query passed to pages

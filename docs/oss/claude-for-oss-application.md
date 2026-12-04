@@ -1,43 +1,66 @@
-# Claude for Open Source — eligibility check and application draft
+# Claude for Open Source — eligibility assessment and application draft
 
-Source of requirements: https://claude.com/contact-sales/claude-for-oss (read 2026-12-04). The program offers 6 months of Claude Ultra. Acceptance is Anthropic's decision; nothing here guarantees it.
+Requirements source: https://claude.com/contact-sales/claude-for-oss (read 2026-12-04). The program offers six months of Claude Ultra. Anthropic decides acceptance; nothing here guarantees it. **Not submitted.**
 
-## Verified project metrics (GitHub public pages, 2026-12-04)
+## Verified metrics (2026-12-04)
 
-| Metric | Value |
-|---|---|
-| Stars / forks / watchers | 2 / 0 / 0 |
-| Commits on main (before this work) | 13 |
-| External contributors with merged PRs | 0 shown |
-| Dependent repositories / packages | 0 / 0 |
-| npm downloads | none — packages are not published (`npm view` returns E404 for all 13 names) |
-| OpenSSF Criticality Score | not computed; expected far below 0.4 for a new repo |
+| Metric | Value | Source |
+|---|---|---|
+| GitHub stars / forks / watchers | 2 / 0 / 0 | GitHub API |
+| Repository age | created 2026-07-16 | GitHub API |
+| Contributors | 1 (maintainer) | GitHub contributors API |
+| External merged PRs | 0 (the only PRs are Dependabot's, unmerged) | GitHub API |
+| Dependent repositories / packages | 0 / 0 | GitHub dependency graph |
+| npm packages / downloads | none published (`@ionicfw` scope does not exist on npm yet) | npm registry |
+| Maintainer's merged PRs in repos they don't own (12 mo.) | 0 | GitHub search |
+| OpenSSF Scorecard | 4.7 / 10 (before the SHA-pinning and token-permission fixes in this release) | api.securityscorecards.dev |
+| OpenSSF Criticality Score | not computed; a 5-month-old repo with no dependents will be far below 0.4 | — |
 
-## Against the listed categories
+## Eligibility, category by category
 
-| Category | Threshold | Project | Met? |
-|---|---|---|---|
-| Maintainers / library authors | 500 dependent repos, or 100 dependent packages, or 200,000 monthly downloads | 0 / 0 / 0 | No |
-| Core contributors | listed committer on a recognized foundation/language project | no | No |
-| Active contributors | 100 merged PRs in others' repos (12 mo.) | not assessed for the maintainer | Unknown |
-| Community builders | 20 external contributors with merged PRs (12 mo.) | 0 | No |
-| Critical infrastructure | OpenSSF criticality ≥ 0.4 | not near | No |
-| Catch-all: "something the ecosystem quietly depends on" | discretionary | nothing depends on it | Weak |
+| Category | Requirement | Status |
+|---|---|---|
+| Maintainers and library authors | ≥ 500 dependent repos, ≥ 100 dependent packages, or ≥ 200,000 combined monthly downloads | **Not met** (0 / 0 / 0) |
+| Core contributors | Listed committer/maintainer on a recognized foundation or language project | **Not met** |
+| Active contributors | ≥ 100 merged PRs in repos you don't own, last 12 months | **Not met** (0) |
+| Community builders | One repo with ≥ 20 unique external contributors with merged PRs, last 12 months | **Not met** (0) |
+| Critical infrastructure | OpenSSF criticality score ≥ 0.4 | **Not met** |
+| Catch-all | "If you maintain something the ecosystem quietly depends on, apply anyway" | **Weak:** nothing depends on the project yet |
 
-**Assessment:** the project does not meet any listed threshold on verified numbers. The only open path is the discretionary catch-all, which expects an ecosystem dependency that does not exist yet. The maintainer might still qualify under "Active contributors" if they have 100+ merged PRs elsewhere — that should be checked on their GitHub profile and, if true, stated. Otherwise the honest options are: apply anyway with candid answers (low odds), or wait until there is real adoption. Do not inflate numbers.
+**Conclusion:** today the project meets **none** of the published criteria. An application now could only use the discretionary catch-all, and it would be candid about having no ecosystem dependence.
 
-## Draft answers (accurate as of today; edit the bracketed items)
+## Strongest legitimate strategy
 
-**1. Tell us about the project's reach and impact.**
+1. **Do not overstate.** If you apply now, use the answers below unchanged in substance. Expect a low chance of acceptance.
+2. **Build the signals the program measures, honestly.** Then reapply when one threshold is met:
+   - *Community builders (20 external contributors)* is the most reachable for this repo. Publish to npm, open the 12 drafted starter issues (`docs/oss/good-first-issues.md`), review PRs quickly, and credit contributors.
+   - *Active contributors (100 merged PRs elsewhere)* is earned through real fixes to projects you use (pnpm, vitest, esbuild, Node.js docs). Don't open low-value PRs to pad the count.
+   - *Downloads/dependents* follow only from real usage after the npm release and launch posts (`docs/oss/launch-announcements.md`).
+3. Re-check this document's metrics on the day you apply and update every number.
 
-IONIC Framework (github.com/IONIC-FRAMEWORK/framework, MIT) is an early-stage, pre-1.0 TypeScript full-stack framework: file-based routing, server-side rendering, signals-based reactivity, a SQLite data layer, JWT/password primitives and pluggable AI providers. It is independent of, and unrelated to, the Ionic mobile framework.
+## Draft answers (accurate as of 2026-12-04; edit only to update facts)
 
-I want to be direct about reach: it is new and small. The repository has 2 stars, 0 forks, 0 dependent repositories, no external contributors yet, and the packages are not yet on npm, so there are no downloads to report. I don't meet the program's quantitative thresholds and I'm not claiming to. What exists today is a tested, working core — 13 packages, an end-to-end suite that builds and boots a real app over HTTP, strict TypeScript, CI on Linux and Windows, and zero known dependency vulnerabilities — plus a candid feature-status matrix separating implemented from planned work. [If true: add your own contribution record to other open-source projects.]
+### 1. Tell us about the project's reach and impact.
 
-**2. How will you use the subscription for your project?**
+IONIC Framework (github.com/IONIC-FRAMEWORK/framework, MIT) is a TypeScript full-stack web framework I maintain. It is independent of, and unrelated to, the Ionic mobile framework. It provides file-based routing, server-side rendering, signals-based reactivity, a SQLite data layer, JWT and password primitives, and AI provider integrations (Anthropic, OpenAI-compatible, and local models) in 13 small packages under `@ionicfw/*`.
 
-Claude would be used as a maintainer's force multiplier on work that is currently bottlenecked by one person: (a) security review of the trust boundaries (static file serving, SSR escaping, JWT handling, SQL parameterization) and writing regression tests for each finding; (b) implementing the missing pieces listed in docs/STATUS.md — client hydration, request middleware, a Postgres driver, the auth session engine — with tests first; (c) triaging and reviewing incoming issues and PRs, and writing good-first-issue descriptions so newcomers can contribute; (d) keeping API docs, changelogs and migration notes accurate as APIs change; (e) maintaining the Anthropic provider in @ionicfw/ai (tool calling, streaming edge cases). All AI-generated changes go through the same CI, tests and human review as any other contribution.
+To be direct about reach: the project is five months old and its reach is small. It has 2 stars, no forks, no dependent repositories, and no external contributors yet. The packages are not on npm yet, so there are no downloads. I know it doesn't meet the program's thresholds, and I'm not claiming it does.
 
-**3. Other information.**
+The project's strength today is quality and honesty. It has 178 automated tests, including end-to-end tests that build and boot a real app (SQLite, JWT login, API routes, SSR) over HTTP. CI runs on Linux and Windows with Node 22 and 24. A recent security audit fixed real issues: XSS via attribute names and `javascript:` URLs, missing CSRF protection, unbounded request bodies, error-message leakage, and a transaction-isolation bug. Each fix has a regression test. A public status matrix separates implemented, experimental and planned features, so nobody adopts it on false premises.
 
-Architecture: a pnpm/Turborepo monorepo of small ESM packages with an enforced dependency graph (scripts/verify-phase1.mjs). Pages and API routes are plain modules under app/; the compiler builds with esbuild using code splitting so routes share module state; the server is a Fetch-style handler on node:http. Development status: working SSR workflow and tested primitives; hydration/HMR, non-SQLite databases, login/OAuth and hosted deploy targets are explicitly marked planned. I would rather be declined on accurate information than accepted on inflated information. Roadmap, governance, security policy and starter issues are all in the repository.
+### 2. How will you use the subscription for your project?
+
+As a solo maintainer, review and implementation time is my bottleneck. I would use Claude for:
+
+- **Security work:** threat-modelling and reviewing every trust boundary (HTML rendering, static files, SQL building, JWT, request parsing), and writing a regression test for each finding before fixing it.
+- **The roadmap's hard parts:** client hydration, request middleware and cookie sessions, a Postgres driver, the auth login/session engine, and AI tool calling. Each is built test-first, and each must pass the same CI and my own review as any human contribution.
+- **Contributor experience:** turning roadmap items into well-scoped good-first issues, reviewing incoming PRs promptly, and keeping API docs, the changelog and migration notes accurate.
+- **Release engineering:** the first npm release and ongoing semver discipline, including provenance and dependency updates.
+
+All AI-assisted changes are reviewed by me and must pass the full test suite. AI-generated code never ships unreviewed.
+
+### 3. Other information.
+
+The architecture is a pnpm/Turborepo monorepo of ESM packages with an enforced dependency graph. Pages and API routes are plain modules under `app/`. Production builds use esbuild with code splitting, so routes share module state. The server is a Fetch-style handler on `node:http` with built-in CSRF, body-size and output-encoding protections. Database access uses Node's built-in `node:sqlite` with parameterized queries. The AI layer uses plain `fetch`, with no vendor SDKs.
+
+Current status: the server-rendered workflow is working and tested. Hydration/HMR, non-SQLite databases, login/OAuth and hosted deploy targets are explicitly marked as planned. Governance, the security policy, the roadmap, release automation and starter issues are in the repository. I'd rather be declined on accurate information than accepted on inflated numbers. If the project doesn't qualify yet, I plan to reapply once it has real contributors and users.
