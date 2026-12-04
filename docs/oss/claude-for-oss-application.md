@@ -13,7 +13,7 @@ Requirements source: https://claude.com/contact-sales/claude-for-oss (read 2026-
 | Dependent repositories / packages | 0 / 0 | GitHub dependency graph |
 | npm packages / downloads | none published (`@ionicfw` scope does not exist on npm yet) | npm registry |
 | Maintainer's merged PRs in repos they don't own (12 mo.) | 0 | GitHub search |
-| OpenSSF Scorecard | 4.7 / 10 (before the SHA-pinning and token-permission fixes in this release) | api.securityscorecards.dev |
+| OpenSSF Scorecard | 6.5 / 10 (was 4.7 before SHA pinning and least-privilege tokens; CodeQL added since) | api.securityscorecards.dev |
 | OpenSSF Criticality Score | not computed; a 5-month-old repo with no dependents will be far below 0.4 | — |
 
 ## Eligibility, category by category
