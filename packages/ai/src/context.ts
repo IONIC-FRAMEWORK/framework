@@ -21,9 +21,7 @@ export interface ConversationBuffer {
 /**
  * In-memory conversation buffer (no LLM calls).
  */
-export function createConversationBuffer(
-  initial?: Partial<AiContext>,
-): ConversationBuffer {
+export function createConversationBuffer(initial?: Partial<AiContext>): ConversationBuffer {
   let system = initial?.system;
   const messages: AiMessage[] = initial?.messages ? [...initial.messages] : [];
   const metadata = initial?.metadata;

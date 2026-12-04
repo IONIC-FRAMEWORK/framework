@@ -1,11 +1,4 @@
-import {
-  createOwner,
-  defaultEquals,
-  notify,
-  track,
-  type EqualsFn,
-  type ReactiveNode,
-} from "./graph.js";
+import { defaultEquals, notify, track, type EqualsFn, type ReactiveNode } from "./graph.js";
 import { createRoot } from "./scope.js";
 import { effect } from "./effect.js";
 

@@ -46,10 +46,7 @@ export function isComputed(value: unknown): value is ComputedSignal<unknown> {
  * Lazy derived value. Recomputes when dirty and read, or when it has
  * downstream subscribers that need a fresh push after a dependency change.
  */
-export function computed<T>(
-  fn: () => T,
-  options?: ComputedOptions<T>,
-): ComputedSignal<T> {
+export function computed<T>(fn: () => T, options?: ComputedOptions<T>): ComputedSignal<T> {
   const node: ComputedNode<T> = {
     value: undefined as T,
     dirty: true,
@@ -91,8 +88,7 @@ export function computed<T>(
     }
 
     const equals = node.equals;
-    const changed =
-      !node.hasValue || equals === false || !equals(node.value, next);
+    const changed = !node.hasValue || equals === false || !equals(node.value, next);
 
     node.value = next;
     node.dirty = false;

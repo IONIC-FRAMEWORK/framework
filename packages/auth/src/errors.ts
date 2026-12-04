@@ -15,8 +15,5 @@ export const AUTH_NOT_IMPLEMENTED_MESSAGE =
  */
 export function authNotImplemented(feature?: string): never {
   const detail = feature ? ` (${feature})` : "";
-  throw new IonicError(
-    AUTH_NOT_IMPLEMENTED_CODE,
-    `${AUTH_NOT_IMPLEMENTED_MESSAGE}${detail}`,
-  );
+  throw new IonicError(AUTH_NOT_IMPLEMENTED_CODE, `${AUTH_NOT_IMPLEMENTED_MESSAGE}${detail}`);
 }

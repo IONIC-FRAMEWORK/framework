@@ -31,31 +31,19 @@ export {
   authNotImplemented,
 } from "./errors.js";
 
-export {
-  resolveAuthConfig,
-  AUTH_PROVIDERS,
-  AUTH_STRATEGIES,
-} from "./config.js";
+export { resolveAuthConfig, AUTH_PROVIDERS, AUTH_STRATEGIES } from "./config.js";
 
-export {
-  hasRole,
-  hasPermission,
-  hasAnyRole,
-  hasAllPermissions,
-} from "./rbac.js";
+export { hasRole, hasPermission, hasAnyRole, hasAllPermissions } from "./rbac.js";
 
-export {
-  createMemoryUserStore,
-  createMemoryCredentialStore,
-} from "./storage.js";
+export { createMemoryUserStore, createMemoryCredentialStore } from "./storage.js";
 
-export {
-  createMemorySessionStore,
-} from "./session/store.js";
+export { createMemorySessionStore } from "./session/store.js";
 
 export { createSessionManager } from "./session/manager.js";
 
-export { createJwtIssuerStub } from "./jwt/issuer.js";
+export { createJwtIssuer, createJwtIssuerStub } from "./jwt/issuer.js";
+export type { JwtIssuerOptions } from "./jwt/issuer.js";
+export { hashPassword, verifyPassword } from "./password.js";
 
 export {
   registerProvider,

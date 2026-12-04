@@ -12,9 +12,7 @@ function resolveContainer(root: string | Element): Element {
   return root;
 }
 
-function resolveRoot(
-  root: Child | Component | (() => Child),
-): Child {
+function resolveRoot(root: Child | Component | (() => Child)): Child {
   if (typeof root === "function") {
     return (root as (props?: object) => Child)({});
   }
@@ -33,10 +31,7 @@ function createHandle(node: MountNode): AppHandle {
  * Mount an application into a DOM container.
  * Accepts a VNode, a zero-arg render function, or a component function.
  */
-export function createApp(
-  root: Child | Component | (() => Child),
-  options: AppOptions,
-): AppHandle {
+export function createApp(root: Child | Component | (() => Child), options: AppOptions): AppHandle {
   const container = resolveContainer(options.root);
   const child = resolveRoot(root);
 

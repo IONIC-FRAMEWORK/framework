@@ -1,7 +1,7 @@
 {
   "name": "@ionicfw/runtime",
   "version": "0.1.0",
-  "description": "Fine-grained reactive DOM runtime for IONIC Framework",
+  "description": "Fine-grained reactive DOM runtime for IONIC Framework (independent project; not affiliated with the Ionic mobile framework)",
   "type": "module",
   "license": "MIT",
   "exports": {
@@ -26,24 +26,42 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "bench": "node scripts/bench.mjs",
-    "lint": "echo \"lint: deferred — no ESLint config yet\"",
     "clean": "node --input-type=module -e \"import { rmSync } from 'node:fs'; rmSync('dist',{recursive:true,force:true})\"",
     "prepublishOnly": "pnpm run build"
   },
   "dependencies": {
-    "@ionicfw/signals": "workspace:*",
-    "@ionicfw/shared": "workspace:*"
+    "@ionicfw/shared": "workspace:*",
+    "@ionicfw/signals": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
-    "happy-dom": "^15.11.7",
+    "happy-dom": "^21.0.4",
     "typescript": "^5.7.2",
-    "vitest": "^2.1.8"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=20"
   },
   "publishConfig": {
-    "access": "public"
-  }
+    "access": "public",
+    "provenance": true
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IONIC-FRAMEWORK/framework.git",
+    "directory": "packages/runtime"
+  },
+  "homepage": "https://github.com/IONIC-FRAMEWORK/framework#readme",
+  "bugs": {
+    "url": "https://github.com/IONIC-FRAMEWORK/framework/issues"
+  },
+  "keywords": [
+    "ionic-framework",
+    "ionicfw",
+    "ssr",
+    "typescript",
+    "signals",
+    "full-stack"
+  ],
+  "sideEffects": false
 }

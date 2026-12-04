@@ -4,10 +4,7 @@
 
 import { resolveAiConfig } from "./config.js";
 import { aiNotImplemented } from "./errors.js";
-import {
-  createProvider,
-  type AiProvider,
-} from "./providers/index.js";
+import { createProvider, type AiProvider } from "./providers/index.js";
 import type {
   AiAnalyzeOptions,
   AiAnalyzeResult,
@@ -74,20 +71,16 @@ export function createAi(options: AiClientOptions = {}): AiClient {
         prompt: completeOpts.prompt,
         model: completeOpts.model ?? config.model,
         temperature: completeOpts.temperature ?? config.temperature,
-        ...(completeOpts.maxTokens !== undefined
-          ? { maxTokens: completeOpts.maxTokens }
-          : {}),
+        ...(completeOpts.maxTokens !== undefined ? { maxTokens: completeOpts.maxTokens } : {}),
       });
     },
 
     async analyze(analyzeOpts) {
       // TODO(Phase 11): structured analysis schema
       const result = await provider.generate({
-        prompt: [
-          analyzeOpts.task ?? "Analyze the following input.",
-          "",
-          analyzeOpts.input,
-        ].join("\n"),
+        prompt: [analyzeOpts.task ?? "Analyze the following input.", "", analyzeOpts.input].join(
+          "\n",
+        ),
         model: analyzeOpts.model ?? config.model,
         temperature: config.temperature,
       });

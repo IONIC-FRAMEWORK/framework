@@ -14,21 +14,14 @@ export function eventName(prop: string): string {
   return prop.slice(2).toLowerCase();
 }
 
-function setDomStyle(
-  el: HTMLElement,
-  style: Record<string, string | number>,
-): void {
+function setDomStyle(el: HTMLElement, style: Record<string, string | number>): void {
   for (const [k, v] of Object.entries(style)) {
     const cssKey = k.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
     el.style.setProperty(cssKey, typeof v === "number" ? `${String(v)}px` : String(v));
   }
 }
 
-function bind(
-  disposers: Disposer[],
-  value: unknown,
-  apply: (v: unknown) => void,
-): void {
+function bind(disposers: Disposer[], value: unknown, apply: (v: unknown) => void): void {
   if (typeof value === "function") {
     const handle = effect(() => {
       apply((value as () => unknown)());
@@ -43,10 +36,7 @@ function bind(
  * Apply props to an element. Reactive getters (`() => value`) bind via effects.
  * Skips redundant DOM writes when values are unchanged.
  */
-export function applyProps(
-  el: Element,
-  props: Record<string, unknown>,
-): Disposer {
+export function applyProps(el: Element, props: Record<string, unknown>): Disposer {
   const disposers: Disposer[] = [];
   let className = "";
   let prevStyle: Record<string, string | number> | null = null;

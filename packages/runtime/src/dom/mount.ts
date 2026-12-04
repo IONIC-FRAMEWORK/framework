@@ -62,11 +62,7 @@ function mountReactiveChild(getter: () => Child, parent: Node): MountNode {
 
   return {
     get dom(): Node[] {
-      const mid = current
-        ? Array.isArray(current.dom)
-          ? current.dom
-          : [current.dom]
-        : [];
+      const mid = current ? (Array.isArray(current.dom) ? current.dom : [current.dom]) : [];
       return [start, ...mid, end];
     },
     dispose() {
@@ -93,11 +89,14 @@ function bindFunctionChildren(
     const value = getter();
 
     // Fast path: single primitive → update text node in place (no remount).
-    if (isPrimitiveChild(value) || value === null || value === undefined || typeof value === "boolean") {
+    if (
+      isPrimitiveChild(value) ||
+      value === null ||
+      value === undefined ||
+      typeof value === "boolean"
+    ) {
       const text =
-        value === null || value === undefined || typeof value === "boolean"
-          ? ""
-          : String(value);
+        value === null || value === undefined || typeof value === "boolean" ? "" : String(value);
       if (
         slots.length === 1 &&
         !Array.isArray(slots[0]!.node.dom) &&
@@ -145,11 +144,8 @@ function mountElement(vnode: VNode): MountNode {
   if (typeof rawChildren === "function") {
     ({ getSlots } = bindFunctionChildren(el, rawChildren as () => Child, disposers));
   } else {
-    let slots: ChildSlot[] = reconcileChildren(
-      el,
-      [],
-      childrenOfVNode(vnode),
-      (child) => mount(child, el, null),
+    let slots: ChildSlot[] = reconcileChildren(el, [], childrenOfVNode(vnode), (child) =>
+      mount(child, el, null),
     );
     getSlots = () => slots;
     disposers.push(() => {
@@ -189,9 +185,7 @@ function mountFragment(vnode: VNode, parent: Node): MountNode {
 
   return {
     get dom(): Node[] {
-      return slots.flatMap((s) =>
-        Array.isArray(s.node.dom) ? s.node.dom : [s.node.dom],
-      );
+      return slots.flatMap((s) => (Array.isArray(s.node.dom) ? s.node.dom : [s.node.dom]));
     },
     dispose() {
       for (const d of disposers) d();
@@ -206,11 +200,7 @@ function mountComponent(vnode: VNode, parent: Node): MountNode {
   return mount(Comp(vnode.props as never), parent, null);
 }
 
-export function mount(
-  child: Child,
-  parent: Node,
-  before: Node | null = null,
-): MountNode {
+export function mount(child: Child, parent: Node, before: Node | null = null): MountNode {
   if (child === null || child === undefined || child === false || child === true) {
     const comment = document.createComment("");
     parent.insertBefore(comment, before);
@@ -230,21 +220,15 @@ export function mount(
   }
 
   if (Array.isArray(child)) {
-    let slots: ChildSlot[] = reconcileChildren(parent, [], child, (c) =>
-      mount(c, parent, null),
-    );
+    let slots: ChildSlot[] = reconcileChildren(parent, [], child, (c) => mount(c, parent, null));
     insertNodes(
       parent,
-      slots.flatMap((s) =>
-        Array.isArray(s.node.dom) ? s.node.dom : [s.node.dom],
-      ),
+      slots.flatMap((s) => (Array.isArray(s.node.dom) ? s.node.dom : [s.node.dom])),
       before,
     );
     return {
       get dom(): Node[] {
-        return slots.flatMap((s) =>
-          Array.isArray(s.node.dom) ? s.node.dom : [s.node.dom],
-        );
+        return slots.flatMap((s) => (Array.isArray(s.node.dom) ? s.node.dom : [s.node.dom]));
       },
       dispose() {
         for (const slot of slots) slot.node.dispose();

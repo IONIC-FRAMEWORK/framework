@@ -39,8 +39,7 @@ export type DatabaseClient = {
    */
   $transaction<T>(fn: (tx: TransactionClient) => Promise<T>): Promise<T>;
   readonly [model: string]:
-    | ModelDelegate
-    | (<T>(fn: (tx: TransactionClient) => Promise<T>) => Promise<T>);
+    ModelDelegate | (<T>(fn: (tx: TransactionClient) => Promise<T>) => Promise<T>);
 };
 
 export interface PoolOptions {

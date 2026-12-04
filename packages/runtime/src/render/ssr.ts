@@ -1,10 +1,4 @@
-import {
-  FRAGMENT,
-  isVNode,
-  type Child,
-  type Component,
-  type VNode,
-} from "../types.js";
+import { FRAGMENT, isVNode, type Child, type Component, type VNode } from "../types.js";
 import { flattenChildren } from "../h.js";
 import { isEventProp } from "../dom/props.js";
 

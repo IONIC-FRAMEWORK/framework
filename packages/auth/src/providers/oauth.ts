@@ -28,8 +28,6 @@ export const googleProvider = createOAuthStub("google");
 export const githubProvider = createOAuthStub("github");
 export const discordProvider = createOAuthStub("discord");
 
-export function createOAuthProvider(
-  name: Exclude<AuthProviderName, "email">,
-): AuthProvider {
+export function createOAuthProvider(name: Exclude<AuthProviderName, "email">): AuthProvider {
   return createOAuthStub(name);
 }

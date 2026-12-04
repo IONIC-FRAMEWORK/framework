@@ -15,8 +15,5 @@ export const AI_NOT_IMPLEMENTED_MESSAGE =
  */
 export function aiNotImplemented(feature?: string): never {
   const detail = feature ? ` (${feature})` : "";
-  throw new IonicError(
-    AI_NOT_IMPLEMENTED_CODE,
-    `${AI_NOT_IMPLEMENTED_MESSAGE}${detail}`,
-  );
+  throw new IonicError(AI_NOT_IMPLEMENTED_CODE, `${AI_NOT_IMPLEMENTED_MESSAGE}${detail}`);
 }

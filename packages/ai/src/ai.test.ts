@@ -5,7 +5,7 @@ import {
   createAi,
   defineAiProvider,
   definePromptTemplate,
-  openaiProvider,
+  googleProvider,
   renderTemplate,
   resolveAiConfig,
 } from "./index.js";
@@ -19,17 +19,23 @@ describe("resolveAiConfig", () => {
   });
 });
 
-describe("stub providers", () => {
-  it("openai generate throws", async () => {
-    await expect(
-      openaiProvider.generate({ prompt: "hi" }),
-    ).rejects.toMatchObject({ code: AI_NOT_IMPLEMENTED_CODE });
+describe("google provider (planned)", () => {
+  it("still reports not implemented", async () => {
+    await expect(googleProvider.generate({ prompt: "hi" })).rejects.toMatchObject({
+      code: AI_NOT_IMPLEMENTED_CODE,
+    });
   });
+});
 
-  it("default ai.generate throws", async () => {
-    await expect(ai.generate({ prompt: "Create dashboard" })).rejects.toMatchObject(
-      { code: AI_NOT_IMPLEMENTED_CODE },
-    );
+describe("default client without credentials", () => {
+  it("fails with a clear missing-key error instead of calling the network", async () => {
+    const saved = process.env["OPENAI_API_KEY"];
+    delete process.env["OPENAI_API_KEY"];
+    try {
+      await expect(ai.generate({ prompt: "x" })).rejects.toMatchObject({ code: "IONIC_AI_NO_KEY" });
+    } finally {
+      if (saved !== undefined) process.env["OPENAI_API_KEY"] = saved;
+    }
   });
 });
 

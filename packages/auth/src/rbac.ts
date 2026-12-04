@@ -10,18 +10,12 @@ export function hasRole(user: AuthUser | null | undefined, role: string): boolea
   return user.roles.includes(role);
 }
 
-export function hasPermission(
-  user: AuthUser | null | undefined,
-  permission: string,
-): boolean {
+export function hasPermission(user: AuthUser | null | undefined, permission: string): boolean {
   if (!user) return false;
   return user.permissions.includes(permission);
 }
 
-export function hasAnyRole(
-  user: AuthUser | null | undefined,
-  roles: readonly string[],
-): boolean {
+export function hasAnyRole(user: AuthUser | null | undefined, roles: readonly string[]): boolean {
   if (!user) return false;
   return roles.some((r) => user.roles.includes(r));
 }

@@ -1,31 +1,19 @@
 /**
- * Local models provider stub (Ollama / llama.cpp / etc.) — no SDK.
- * TODO(Phase 11): HTTP to IONIC_LOCAL_AI_URL or similar.
+ * Local models provider — any OpenAI-compatible server (Ollama, llama.cpp, vLLM, LM Studio).
+ * Base URL: IONIC_LOCAL_AI_URL (default http://localhost:11434/v1, Ollama's default).
  */
 
-import { aiNotImplemented } from "../errors.js";
-import type {
-  AiChatOptions,
-  AiChatResult,
-  AiCompleteOptions,
-  AiGenerateOptions,
-  AiGenerateResult,
-  AiStreamChunk,
-} from "../types.js";
+import { createOpenAiCompatibleProvider, type OpenAiCompatibleOptions } from "./openai.js";
 import type { AiProvider } from "./types.js";
 
-export const localProvider: AiProvider = {
-  name: "local",
-  async generate(_options: AiGenerateOptions): Promise<AiGenerateResult> {
-    aiNotImplemented("providers.local.generate");
-  },
-  async chat(_options: AiChatOptions): Promise<AiChatResult> {
-    aiNotImplemented("providers.local.chat");
-  },
-  async complete(_options: AiCompleteOptions): Promise<AiGenerateResult> {
-    aiNotImplemented("providers.local.complete");
-  },
-  async *stream(_options: AiGenerateOptions): AsyncIterable<AiStreamChunk> {
-    aiNotImplemented("providers.local.stream");
-  },
-};
+export function createLocalProvider(options: OpenAiCompatibleOptions = {}): AiProvider {
+  return createOpenAiCompatibleProvider({
+    ...options,
+    name: "local",
+    baseUrl: options.baseUrl ?? process.env["IONIC_LOCAL_AI_URL"] ?? "http://localhost:11434/v1",
+    defaultModel: options.defaultModel ?? "llama3.2",
+    requireKey: false,
+  });
+}
+
+export const localProvider: AiProvider = createLocalProvider();

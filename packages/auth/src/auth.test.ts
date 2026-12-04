@@ -47,9 +47,9 @@ describe("createAuth / auth", () => {
   });
 
   it("login throws", async () => {
-    await expect(
-      auth.login({ email: "a@b.c", password: "x" }),
-    ).rejects.toMatchObject({ code: AUTH_NOT_IMPLEMENTED_CODE });
+    await expect(auth.login({ email: "a@b.c", password: "x" })).rejects.toMatchObject({
+      code: AUTH_NOT_IMPLEMENTED_CODE,
+    });
   });
 
   it("logout throws", async () => {
@@ -61,9 +61,9 @@ describe("createAuth / auth", () => {
 
 describe("providers", () => {
   it("email authenticate throws", async () => {
-    await expect(
-      emailProvider.authenticate({ email: "a", password: "b" }),
-    ).rejects.toMatchObject({ code: AUTH_NOT_IMPLEMENTED_CODE });
+    await expect(emailProvider.authenticate({ email: "a", password: "b" })).rejects.toMatchObject({
+      code: AUTH_NOT_IMPLEMENTED_CODE,
+    });
   });
 });
 

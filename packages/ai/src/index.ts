@@ -26,29 +26,15 @@ export type { AiClient } from "./client.js";
 export type { AiContext, ConversationBuffer } from "./context.js";
 export type { PromptTemplate } from "./templates.js";
 export type { DeveloperAssistant } from "./assistant.js";
-export type {
-  AiCliCommand,
-  AiCliCommandDef,
-  AiCliContext,
-} from "./commands.js";
+export type { AiCliCommand, AiCliCommandDef, AiCliContext } from "./commands.js";
 
-export {
-  AI_NOT_IMPLEMENTED_CODE,
-  AI_NOT_IMPLEMENTED_MESSAGE,
-  aiNotImplemented,
-} from "./errors.js";
+export { AI_NOT_IMPLEMENTED_CODE, AI_NOT_IMPLEMENTED_MESSAGE, aiNotImplemented } from "./errors.js";
 
-export {
-  resolveAiConfig,
-  AI_PROVIDERS,
-  AI_DEFAULT_KEY_ENV,
-} from "./config.js";
+export { resolveAiConfig, AI_PROVIDERS, AI_DEFAULT_KEY_ENV } from "./config.js";
 
 export { collectStream, emptyStream } from "./streaming.js";
 
-export {
-  createConversationBuffer,
-} from "./context.js";
+export { createConversationBuffer } from "./context.js";
 
 export {
   definePromptTemplate,
@@ -68,6 +54,12 @@ export {
   googleProvider,
   localProvider,
 } from "./providers/index.js";
+
+export { createAnthropicProvider, ANTHROPIC_DEFAULT_MODEL } from "./providers/anthropic.js";
+export { createOpenAiCompatibleProvider } from "./providers/openai.js";
+export type { OpenAiCompatibleOptions } from "./providers/openai.js";
+export { createLocalProvider } from "./providers/local.js";
+export type { FetchLike, ProviderHttpOptions } from "./providers/http.js";
 
 export { createAi, createAiClient, ai } from "./client.js";
 

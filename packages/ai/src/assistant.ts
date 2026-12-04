@@ -9,8 +9,7 @@ import { definePromptTemplate, renderTemplate } from "./templates.js";
 // Built-in templates (no LLM until client.generate is backed)
 definePromptTemplate({
   id: "assistant.explain",
-  template:
-    "Explain the following code clearly for a TypeScript developer:\n\n{{code}}",
+  template: "Explain the following code clearly for a TypeScript developer:\n\n{{code}}",
   description: "Explain source code",
 });
 
@@ -23,15 +22,13 @@ definePromptTemplate({
 
 definePromptTemplate({
   id: "assistant.optimize",
-  template:
-    "Optimize this code for performance and clarity:\n\n{{code}}",
+  template: "Optimize this code for performance and clarity:\n\n{{code}}",
   description: "Optimize code",
 });
 
 definePromptTemplate({
   id: "assistant.test",
-  template:
-    "Write Vitest unit tests for the following code:\n\n{{code}}",
+  template: "Write Vitest unit tests for the following code:\n\n{{code}}",
   description: "Generate tests",
 });
 

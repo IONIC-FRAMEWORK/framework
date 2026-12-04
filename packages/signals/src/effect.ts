@@ -28,10 +28,7 @@ export interface EffectOptions {
  * Async: deps are tracked only before the first `await`.
  * Use `onCleanup(() => { active = false })` to ignore stale completions.
  */
-export function effect(
-  fn: EffectFn,
-  _options?: EffectOptions,
-): EffectHandle {
+export function effect(fn: EffectFn, _options?: EffectOptions): EffectHandle {
   let cleanup: (() => void) | undefined;
   let generation = 0;
 

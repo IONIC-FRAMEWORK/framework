@@ -17,11 +17,7 @@ export type {
 
 export type { DatabaseAdapter } from "./adapter.js";
 
-export {
-  resolveDatabaseConfig,
-  isDatabaseProvider,
-  DATABASE_PROVIDERS,
-} from "./config.js";
+export { resolveDatabaseConfig, isDatabaseProvider, DATABASE_PROVIDERS } from "./config.js";
 
 export {
   databaseNotImplemented,

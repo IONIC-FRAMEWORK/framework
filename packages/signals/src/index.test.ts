@@ -38,6 +38,7 @@ describe("signal", () => {
       void box.value;
       runs++;
     });
+    // eslint-disable-next-line no-self-assign
     box.value = box.value;
     expect(runs).toBe(2);
   });

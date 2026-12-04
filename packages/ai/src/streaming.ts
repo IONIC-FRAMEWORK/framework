@@ -7,9 +7,7 @@ import type { AiStreamChunk } from "./types.js";
 /**
  * Collect a stream into a single text string.
  */
-export async function collectStream(
-  stream: AsyncIterable<AiStreamChunk>,
-): Promise<string> {
+export async function collectStream(stream: AsyncIterable<AiStreamChunk>): Promise<string> {
   let text = "";
   for await (const chunk of stream) {
     if (chunk.type === "error") {

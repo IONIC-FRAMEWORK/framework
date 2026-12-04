@@ -67,9 +67,7 @@ export interface AuthHandle {
  */
 export interface AuthClient {
   login(
-    input:
-      | LoginCredentials
-      | { provider: AuthProviderName; payload?: unknown },
+    input: LoginCredentials | { provider: AuthProviderName; payload?: unknown },
   ): Promise<LoginResult>;
   logout(): Promise<void>;
   /** Current user if loaded; otherwise null (safe read until engine lands). */

@@ -4,12 +4,7 @@
 
 import type { AuthConfig, AuthProviderName, AuthStrategy } from "./types.js";
 
-const PROVIDERS: readonly AuthProviderName[] = [
-  "email",
-  "google",
-  "github",
-  "discord",
-];
+const PROVIDERS: readonly AuthProviderName[] = ["email", "google", "github", "discord"];
 
 const STRATEGIES: readonly AuthStrategy[] = ["session", "jwt"];
 

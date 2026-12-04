@@ -4,12 +4,7 @@
 
 import type { AiConfig, AiProviderName } from "./types.js";
 
-const PROVIDERS: readonly AiProviderName[] = [
-  "openai",
-  "anthropic",
-  "google",
-  "local",
-];
+const PROVIDERS: readonly AiProviderName[] = ["openai", "anthropic", "google", "local"];
 
 const DEFAULT_KEY_ENV: Record<AiProviderName, string> = {
   openai: "OPENAI_API_KEY",

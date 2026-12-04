@@ -48,9 +48,4 @@ export function createAdapter(provider: DatabaseProvider): DatabaseAdapter {
   return getAdapter(provider);
 }
 
-export {
-  postgresAdapter,
-  mysqlAdapter,
-  sqliteAdapter,
-  mongodbAdapter,
-};
+export { postgresAdapter, mysqlAdapter, sqliteAdapter, mongodbAdapter };

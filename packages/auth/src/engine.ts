@@ -6,22 +6,15 @@ import { resolveAuthConfig } from "./config.js";
 import { authNotImplemented } from "./errors.js";
 import { createJwtIssuerStub } from "./jwt/issuer.js";
 import { getProvider } from "./providers/index.js";
-import {
-  hasPermission as rbacHasPermission,
-  hasRole as rbacHasRole,
-} from "./rbac.js";
+import { hasPermission as rbacHasPermission, hasRole as rbacHasRole } from "./rbac.js";
 import { createSessionManager } from "./session/manager.js";
-import {
-  createMemoryCredentialStore,
-  createMemoryUserStore,
-} from "./storage.js";
+import { createMemoryCredentialStore, createMemoryUserStore } from "./storage.js";
 import type {
   AuthClient,
   AuthOptions,
   AuthProviderName,
   AuthUser,
   LoginCredentials,
-  LoginResult,
   Session,
 } from "./types.js";
 function isLoginCredentials(

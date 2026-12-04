@@ -5,11 +5,7 @@
 import { authNotImplemented } from "../errors.js";
 import type { AuthProviderName } from "../types.js";
 import { emailProvider } from "./email.js";
-import {
-  discordProvider,
-  githubProvider,
-  googleProvider,
-} from "./oauth.js";
+import { discordProvider, githubProvider, googleProvider } from "./oauth.js";
 import type { AuthProvider } from "./types.js";
 
 const builtins: Record<AuthProviderName, AuthProvider> = {
@@ -34,11 +30,6 @@ export function getProvider(name: AuthProviderName): AuthProvider {
   return custom.get(name) ?? builtins[name];
 }
 
-export {
-  emailProvider,
-  googleProvider,
-  githubProvider,
-  discordProvider,
-};
+export { emailProvider, googleProvider, githubProvider, discordProvider };
 
 export type { AuthProvider } from "./types.js";

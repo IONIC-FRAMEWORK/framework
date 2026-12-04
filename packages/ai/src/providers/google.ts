@@ -25,6 +25,7 @@ export const googleProvider: AiProvider = {
   async complete(_options: AiCompleteOptions): Promise<AiGenerateResult> {
     aiNotImplemented("providers.google.complete");
   },
+  // eslint-disable-next-line require-yield
   async *stream(_options: AiGenerateOptions): AsyncIterable<AiStreamChunk> {
     aiNotImplemented("providers.google.stream");
   },

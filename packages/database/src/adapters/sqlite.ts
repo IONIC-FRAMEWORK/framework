@@ -1,24 +1,63 @@
 /**
- * SQLite adapter placeholder.
- * TODO(Phase 8): wire `better-sqlite3` or `libsql` — do not add driver deps until then.
+ * SQLite adapter on Node's built-in `node:sqlite` (Node >= 22.5; experimental in Node 22, no extra dependency).
+ * `url`: a file path, `file:path`, or `:memory:` (default).
  */
 
+import { IonicError } from "@ionicfw/shared";
 import type { DatabaseAdapter } from "../adapter.js";
-import { databaseNotImplemented } from "../errors.js";
 import type { DatabaseConfig } from "../types.js";
 
-export const sqliteAdapter: DatabaseAdapter = {
-  name: "sqlite",
-  async connect(_config: DatabaseConfig): Promise<void> {
-    // TODO(Phase 8): open SQLite file / memory from config.url
-    databaseNotImplemented("adapters.sqlite.connect");
-  },
-  async disconnect(): Promise<void> {
-    // TODO(Phase 8): close handle
-    databaseNotImplemented("adapters.sqlite.disconnect");
-  },
-  async execute(_statement: string, _params?: readonly unknown[]): Promise<unknown> {
-    // TODO(Phase 8): parameterized statement
-    databaseNotImplemented("adapters.sqlite.execute");
-  },
-};
+interface Stmt {
+  all(...p: unknown[]): unknown[];
+  run(...p: unknown[]): { changes: number | bigint; lastInsertRowid: number | bigint };
+}
+interface Db {
+  prepare(sql: string): Stmt;
+  exec(sql: string): void;
+  close(): void;
+}
+
+export function createSqliteAdapter(): DatabaseAdapter {
+  let db: Db | null = null;
+
+  const need = (): Db => {
+    if (!db)
+      throw new IonicError(
+        "IONIC_DATABASE_NOT_CONNECTED",
+        "SQLite adapter is not connected. Call connect() first.",
+      );
+    return db;
+  };
+
+  return {
+    name: "sqlite",
+    async connect(config: DatabaseConfig): Promise<void> {
+      if (db) return;
+      let mod: { DatabaseSync: new (path: string) => Db };
+      try {
+        mod = (await import("node:sqlite")) as unknown as typeof mod;
+      } catch (cause) {
+        throw new IonicError(
+          "IONIC_DATABASE_DRIVER",
+          "node:sqlite is unavailable; use Node.js >= 22.5.",
+          { cause },
+        );
+      }
+      const url = (config.url ?? ":memory:").replace(/^sqlite:/, "").replace(/^file:/, "");
+      db = new mod.DatabaseSync(url);
+    },
+    async disconnect(): Promise<void> {
+      db?.close();
+      db = null;
+    },
+    async execute(statement: string, params: readonly unknown[] = []): Promise<unknown> {
+      const stmt = need().prepare(statement);
+      if (/^\s*(select|pragma|with)\b/i.test(statement)) return stmt.all(...params);
+      const r = stmt.run(...params);
+      return { changes: Number(r.changes), lastInsertRowid: Number(r.lastInsertRowid) };
+    },
+  };
+}
+
+/** Shared default instance (prefer `createSqliteAdapter()` for isolated connections). */
+export const sqliteAdapter: DatabaseAdapter = createSqliteAdapter();

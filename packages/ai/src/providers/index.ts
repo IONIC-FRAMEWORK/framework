@@ -41,11 +41,6 @@ export function defineAiProvider(provider: AiProvider): AiProvider {
   return provider;
 }
 
-export {
-  openaiProvider,
-  anthropicProvider,
-  googleProvider,
-  localProvider,
-};
+export { openaiProvider, anthropicProvider, googleProvider, localProvider };
 
 export type { AiProvider } from "./types.js";

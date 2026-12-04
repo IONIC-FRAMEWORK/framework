@@ -1,13 +1,6 @@
 import { signal } from "@ionicfw/signals";
 import { afterEach, describe, expect, it } from "vitest";
-import {
-  createApp,
-  h,
-  Fragment,
-  renderToString,
-  mount,
-  unmount,
-} from "./index.js";
+import { createApp, h, Fragment, renderToString, mount, unmount } from "./index.js";
 
 describe("@ionicfw/runtime", () => {
   afterEach(() => {
@@ -27,11 +20,16 @@ describe("@ionicfw/runtime", () => {
     document.body.appendChild(root);
 
     createApp(
-      () => h("button", {
-        onClick: () => {
-          count.value++;
-        },
-      }, () => `Count: ${count.value}`),
+      () =>
+        h(
+          "button",
+          {
+            onClick: () => {
+              count.value++;
+            },
+          },
+          () => `Count: ${count.value}`,
+        ),
       { root },
     );
 
@@ -52,22 +50,11 @@ describe("@ionicfw/runtime", () => {
     document.body.appendChild(root);
 
     createApp(
-      () =>
-        h(
-          "ul",
-          null,
-          () =>
-            items.value.map((item) =>
-              h("li", { key: item.id }, item.label),
-            ),
-        ),
+      () => h("ul", null, () => items.value.map((item) => h("li", { key: item.id }, item.label))),
       { root },
     );
 
-    expect([...root.querySelectorAll("li")].map((li) => li.textContent)).toEqual([
-      "A",
-      "B",
-    ]);
+    expect([...root.querySelectorAll("li")].map((li) => li.textContent)).toEqual(["A", "B"]);
 
     items.value = [
       { id: "b", label: "B" },
@@ -75,11 +62,7 @@ describe("@ionicfw/runtime", () => {
       { id: "c", label: "C" },
     ];
 
-    expect([...root.querySelectorAll("li")].map((li) => li.textContent)).toEqual([
-      "B",
-      "A",
-      "C",
-    ]);
+    expect([...root.querySelectorAll("li")].map((li) => li.textContent)).toEqual(["B", "A", "C"]);
   });
 
   it("unmount disposes reactive effects", () => {

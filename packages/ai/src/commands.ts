@@ -6,12 +6,7 @@ import type { AiClient } from "./client.js";
 import { createAssistant } from "./assistant.js";
 import { aiNotImplemented } from "./errors.js";
 
-export type AiCliCommand =
-  | "generate"
-  | "explain"
-  | "fix"
-  | "optimize"
-  | "test";
+export type AiCliCommand = "generate" | "explain" | "fix" | "optimize" | "test";
 
 export interface AiCliContext {
   readonly client: AiClient;
@@ -81,8 +76,6 @@ export const AI_CLI_COMMANDS: readonly AiCliCommandDef[] = [
   },
 ];
 
-export function getAiCliCommand(
-  name: string,
-): AiCliCommandDef | undefined {
+export function getAiCliCommand(name: string): AiCliCommandDef | undefined {
   return AI_CLI_COMMANDS.find((c) => c.name === name);
 }

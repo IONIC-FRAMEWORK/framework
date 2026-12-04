@@ -1,3 +1,4 @@
+/* global document */
 /**
  * Performance benchmarks for @ionicfw/runtime
  * Run: pnpm --filter @ionicfw/runtime bench

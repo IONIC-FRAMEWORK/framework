@@ -28,10 +28,7 @@ export function renderTemplate(
   idOrTemplate: string | PromptTemplate,
   vars: Readonly<Record<string, string>>,
 ): string {
-  const tpl =
-    typeof idOrTemplate === "string"
-      ? registry.get(idOrTemplate)
-      : idOrTemplate;
+  const tpl = typeof idOrTemplate === "string" ? registry.get(idOrTemplate) : idOrTemplate;
 
   if (!tpl) {
     throw new IonicError(

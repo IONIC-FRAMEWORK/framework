@@ -4,18 +4,10 @@
 
 import type { DatabaseConfig, DatabaseProvider } from "./types.js";
 
-const PROVIDERS: readonly DatabaseProvider[] = [
-  "postgres",
-  "mysql",
-  "sqlite",
-  "mongodb",
-];
+const PROVIDERS: readonly DatabaseProvider[] = ["postgres", "mysql", "sqlite", "mongodb"];
 
 export function isDatabaseProvider(value: unknown): value is DatabaseProvider {
-  return (
-    typeof value === "string" &&
-    (PROVIDERS as readonly string[]).includes(value)
-  );
+  return typeof value === "string" && (PROVIDERS as readonly string[]).includes(value);
 }
 
 /**
@@ -24,10 +16,7 @@ export function isDatabaseProvider(value: unknown): value is DatabaseProvider {
  */
 export function resolveDatabaseConfig(
   input: DatabaseConfig = {},
-): Required<
-  Pick<DatabaseConfig, "provider">
-> &
-  DatabaseConfig {
+): Required<Pick<DatabaseConfig, "provider">> & DatabaseConfig {
   const provider = input.provider ?? "sqlite";
   if (!isDatabaseProvider(provider)) {
     throw new TypeError(

@@ -6,15 +6,7 @@ export type Component<P extends object = Record<string, unknown>> = (
   props: P & { children?: Child },
 ) => Child;
 
-export type Child =
-  | VNode
-  | string
-  | number
-  | boolean
-  | null
-  | undefined
-  | Child[]
-  | (() => Child);
+export type Child = VNode | string | number | boolean | null | undefined | Child[] | (() => Child);
 
 export type Props = Record<string, unknown> & {
   key?: string | number;
@@ -22,9 +14,7 @@ export type Props = Record<string, unknown> & {
   ref?: (el: Element | null) => void;
   className?: string | (() => string);
   class?: string | (() => string);
-  style?:
-    | Record<string, string | number>
-    | (() => Record<string, string | number>);
+  style?: Record<string, string | number> | (() => Record<string, string | number>);
 };
 
 export const FRAGMENT = Symbol.for("ionic.fragment");
@@ -38,11 +28,7 @@ export interface VNode {
 }
 
 export function isVNode(value: unknown): value is VNode {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    (value as VNode).$$typeof === IONIC_ELEMENT
-  );
+  return typeof value === "object" && value !== null && (value as VNode).$$typeof === IONIC_ELEMENT;
 }
 
 export type Disposer = () => void;

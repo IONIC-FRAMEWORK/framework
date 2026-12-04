@@ -5,10 +5,7 @@
 
 import { authNotImplemented } from "../errors.js";
 import type { AuthUser, Session } from "../types.js";
-import {
-  createMemorySessionStore,
-  type SessionStore,
-} from "./store.js";
+import { createMemorySessionStore, type SessionStore } from "./store.js";
 
 export interface SessionManager {
   readonly store: SessionStore;

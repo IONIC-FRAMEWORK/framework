@@ -43,9 +43,7 @@ export function onCleanup(fn: () => void): void {
 export function onError(fn: (error: unknown) => void): void {
   const owner = getActiveOwner();
   if (!owner || owner.disposed) {
-    throw new Error(
-      "@ionicfw/signals: onError() requires an active owner (effect or createRoot)",
-    );
+    throw new Error("@ionicfw/signals: onError() requires an active owner (effect or createRoot)");
   }
   owner.errorHandler = fn;
 }

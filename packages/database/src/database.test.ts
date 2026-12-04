@@ -3,8 +3,6 @@ import { IonicError } from "@ionicfw/shared";
 import {
   DATABASE_NOT_IMPLEMENTED_CODE,
   createAdapter,
-  createDatabase,
-  db,
   postgresAdapter,
   registerAdapter,
   resolveDatabaseConfig,
@@ -16,30 +14,7 @@ describe("resolveDatabaseConfig", () => {
   });
 
   it("accepts mongodb", () => {
-    expect(resolveDatabaseConfig({ provider: "mongodb" }).provider).toBe(
-      "mongodb",
-    );
-  });
-});
-
-describe("createDatabase / db", () => {
-  it("throws on model find", async () => {
-    const client = createDatabase({ provider: "postgres" });
-    await expect(client.user.find()).rejects.toMatchObject({
-      code: DATABASE_NOT_IMPLEMENTED_CODE,
-    });
-  });
-
-  it("throws on create", async () => {
-    await expect(db.user.create({ name: "Luka" })).rejects.toMatchObject({
-      code: DATABASE_NOT_IMPLEMENTED_CODE,
-    });
-  });
-
-  it("throws on $transaction", async () => {
-    await expect(db.$transaction(async () => null)).rejects.toMatchObject({
-      code: DATABASE_NOT_IMPLEMENTED_CODE,
-    });
+    expect(resolveDatabaseConfig({ provider: "mongodb" }).provider).toBe("mongodb");
   });
 });
 

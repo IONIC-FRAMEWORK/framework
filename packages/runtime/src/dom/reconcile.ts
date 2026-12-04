@@ -17,11 +17,7 @@ export function firstDom(node: MountNode): Node | null {
   return dom;
 }
 
-export function insertNodes(
-  parent: Node,
-  dom: Node | Node[],
-  before: Node | null,
-): void {
+export function insertNodes(parent: Node, dom: Node | Node[], before: Node | null): void {
   const nodes = asArray(dom);
   for (let i = 0; i < nodes.length; i++) {
     const n = nodes[i]!;
