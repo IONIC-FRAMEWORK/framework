@@ -15,7 +15,7 @@
 - JWT (HS256) + scrypt password hashing primitives
 - AI client with real Anthropic, OpenAI-compatible and local (Ollama-style) providers
 - `ionic deploy --target docker|vps` generates a Dockerfile / systemd unit
-- Built-in XSS, CSRF, body-size and path-traversal protections ([SECURITY.md](SECURITY.md)); strict TypeScript, ESLint, 178 tests, CI on Linux + Windows
+- Built-in XSS, CSRF, body-size and path-traversal protections ([SECURITY.md](SECURITY.md)); strict TypeScript, ESLint, 179 tests, CI on Linux + Windows
 
 **Not done:** client-side hydration/HMR (experimental stub), compiler IR pipeline (scaffold), Postgres/MySQL/Mongo drivers, auth login/session engine and OAuth, hosted-platform deploy adapters, UI component library. Details in [docs/STATUS.md](docs/STATUS.md).
 

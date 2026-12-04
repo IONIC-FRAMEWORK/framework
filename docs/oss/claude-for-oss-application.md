@@ -46,7 +46,7 @@ IONIC Framework (github.com/IONIC-FRAMEWORK/framework, MIT) is a TypeScript full
 
 To be direct about reach: the project is five months old and its reach is small. It has 2 stars, no forks, no dependent repositories, and no external contributors yet. The packages are not on npm yet, so there are no downloads. I know it doesn't meet the program's thresholds, and I'm not claiming it does.
 
-The project's strength today is quality and honesty. It has 178 automated tests, including end-to-end tests that build and boot a real app (SQLite, JWT login, API routes, SSR) over HTTP. CI runs on Linux and Windows with Node 22 and 24. A recent security audit fixed real issues: XSS via attribute names and `javascript:` URLs, missing CSRF protection, unbounded request bodies, error-message leakage, and a transaction-isolation bug. Each fix has a regression test. A public status matrix separates implemented, experimental and planned features, so nobody adopts it on false premises.
+The project's strength today is quality and honesty. It has 179 automated tests, including end-to-end tests that build and boot a real app (SQLite, JWT login, API routes, SSR) over HTTP. CI runs on Linux and Windows with Node 22 and 24. A recent security audit fixed real issues: XSS via attribute names and `javascript:` URLs, missing CSRF protection, unbounded request bodies, error-message leakage, and a transaction-isolation bug. Each fix has a regression test. A public status matrix separates implemented, experimental and planned features, so nobody adopts it on false premises.
 
 ### 2. How will you use the subscription for your project?
 
