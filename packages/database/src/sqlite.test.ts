@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DATABASE_NOT_IMPLEMENTED_CODE, createDatabase } from "./index.js";
 
-
 describe("createDatabase (non-implemented providers)", () => {
   it("postgres model calls still report not implemented", async () => {
     const client = createDatabase({ provider: "postgres" });

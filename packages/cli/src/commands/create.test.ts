@@ -107,3 +107,14 @@ describe("ionic create + doctor", () => {
     expect(result.exitCode).toBe(1);
   });
 });
+
+describe("cliVersion", () => {
+  it("matches the CLI package version so scaffolds depend on the same release", async () => {
+    const { cliVersion } = await import("./create.js");
+    const { readFileSync } = await import("node:fs");
+    const pkg = JSON.parse(
+      readFileSync(new URL("../../package.json", import.meta.url), "utf8"),
+    ) as { version: string };
+    expect(cliVersion()).toBe(pkg.version);
+  });
+});

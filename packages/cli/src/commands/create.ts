@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync, existsSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createDiagnostic } from "@ionicfw/shared";
@@ -25,6 +25,18 @@ function findFrameworkRootFromCli(): string | null {
     return findFrameworkRoot(here);
   } catch {
     return null;
+  }
+}
+
+/** The CLI's own version: scaffolded apps depend on the matching @ionicfw/* release. */
+export function cliVersion(): string {
+  try {
+    const pkg = JSON.parse(
+      readFileSync(new URL("../../package.json", import.meta.url), "utf8"),
+    ) as { version?: string };
+    return pkg.version ?? "0.1.0";
+  } catch {
+    return "0.1.0";
   }
 }
 
@@ -63,8 +75,8 @@ function resolveDepSpec(
   return {
     kind: "semver",
     packagesGlob: null,
-    specFor: () => "^0.1.0",
-    note: "Using @ionicfw/* from the npm registry (^0.1.0).",
+    specFor: () => `^${cliVersion()}`,
+    note: `Using @ionicfw/* from the npm registry (^${cliVersion()}).`,
   };
 }
 

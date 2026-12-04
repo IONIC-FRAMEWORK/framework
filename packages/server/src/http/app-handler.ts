@@ -137,14 +137,26 @@ export function resolveStaticFile(root: string, pathname: string): string | null
   )
     return null;
   try {
+    // Cheap rejection first: most requests are not static files.
+    if (!statSync(candidate).isFile()) return null;
     // Resolve symlinks: a link inside public/ must not expose files outside it.
-    const real = realpathSync(candidate);
-    const realRoot = realpathSync(rootAbs);
-    if (real !== realRoot && !real.startsWith(realRoot + sep)) return null;
-    return statSync(real).isFile() ? real : null;
+    const real = realpathSync.native(candidate);
+    const realRoot = realRootOf(rootAbs);
+    if (!real.startsWith(realRoot + sep)) return null;
+    return real;
   } catch {
     return null;
   }
+}
+
+const realRoots = new Map<string, string>();
+function realRootOf(root: string): string {
+  let real = realRoots.get(root);
+  if (real === undefined) {
+    real = realpathSync.native(root);
+    realRoots.set(root, real);
+  }
+  return real;
 }
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
