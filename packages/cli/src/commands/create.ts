@@ -98,6 +98,10 @@ function scaffoldFiles(
       "@ionicfw/cli": specFor("cli"),
       typescript: "^5.7.2",
     },
+    // Only esbuild (used by `ionic build`) may run install scripts — never allow all.
+    pnpm: {
+      onlyBuiltDependencies: ["esbuild"],
+    },
     engines: {
       node: ">=20",
     },
@@ -179,8 +183,6 @@ export default function Page() {
   if (packagesGlob) {
     // Quote path so spaces (e.g. "IONIC Framework") stay valid YAML
     files["pnpm-workspace.yaml"] = `packages:\n  - "."\n  - ${JSON.stringify(packagesGlob)}\n`;
-    // pnpm 10+ may block transitive build scripts; allow for local app scaffolds
-    files[".npmrc"] = "dangerouslyAllowAllBuilds=true\n";
   }
 
   return files;
