@@ -1,5 +1,5 @@
 /**
- * SQLite adapter on Node's built-in `node:sqlite` (Node >= 22.5; experimental in Node 22, no extra dependency).
+ * SQLite adapter on Node's built-in `node:sqlite` (Node >= 22.13; experimental in Node 22, no extra dependency).
  * `url`: a file path, `file:path`, or `:memory:` (default).
  */
 
@@ -39,7 +39,7 @@ export function createSqliteAdapter(): DatabaseAdapter {
       } catch (cause) {
         throw new IonicError(
           "IONIC_DATABASE_DRIVER",
-          "node:sqlite is unavailable; use Node.js >= 22.5.",
+          "node:sqlite is unavailable; use Node.js >= 22.13.",
           { cause },
         );
       }

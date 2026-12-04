@@ -15,6 +15,7 @@ import type {
   DatabaseClient,
   DatabaseConfig,
   DatabaseOptions,
+  ModelMap,
   FindOptions,
   ModelDelegate,
   TransactionClient,
@@ -113,6 +114,22 @@ function delegate(
   };
 }
 
+/** Minimal FIFO async mutex. */
+function createLock() {
+  let tail: Promise<void> = Promise.resolve();
+  return async function withLock<T>(fn: () => Promise<T>): Promise<T> {
+    let release!: () => void;
+    const prev = tail;
+    tail = new Promise<void>((r) => (release = r));
+    await prev;
+    try {
+      return await fn();
+    } finally {
+      release();
+    }
+  };
+}
+
 function resolveAdapter(config: DatabaseConfig, adapter?: DatabaseAdapter): DatabaseAdapter {
   if (adapter) return adapter;
   return config.provider === "sqlite"
@@ -121,47 +138,65 @@ function resolveAdapter(config: DatabaseConfig, adapter?: DatabaseAdapter): Data
 }
 
 /** Create a database client. Connects lazily on first use. */
-export function createDatabase(
+export function createDatabase<M extends ModelMap = Record<string, Record<string, unknown>>>(
   options: DatabaseOptions & { adapter?: DatabaseAdapter } = {},
-): DatabaseClient {
+): DatabaseClient<M> {
   const { adapter: injected, ...rest } = options;
   const config = resolveDatabaseConfig(rest);
   const adapter = resolveAdapter(config, injected);
   let connecting: Promise<void> | null = null;
-  const ready = () => (connecting ??= adapter.connect(config));
-  const run = async (sql: string, params: unknown[]) => {
+  // A failed connect is not cached, so the next call can retry.
+  const ready = () =>
+    (connecting ??= adapter.connect(config).catch((e: unknown) => {
+      connecting = null;
+      throw e;
+    }));
+  // One connection is shared, so a transaction must exclude every other query:
+  // otherwise concurrent writes would silently join (and roll back with) it.
+  const withLock = createLock();
+  const run = (sql: string, params: unknown[]) =>
+    withLock(async () => {
+      await ready();
+      return adapter.execute(sql, params);
+    });
+
+  async function transaction<T>(fn: (tx: TransactionClient<M>) => Promise<T>): Promise<T> {
     await ready();
-    return adapter.execute(sql, params);
-  };
+    await adapter.execute("BEGIN", []);
+    try {
+      // tx bypasses the lock (we already hold it) and has no nested $transaction.
+      const tx = new Proxy({} as TransactionClient<M>, {
+        get: (_t, prop) =>
+          typeof prop === "string" && !prop.startsWith("$")
+            ? delegate(prop, (sql, p) => adapter.execute(sql, p))
+            : undefined,
+      });
+      const out = await fn(tx);
+      await adapter.execute("COMMIT", []);
+      return out;
+    } catch (e) {
+      await adapter.execute("ROLLBACK", []).catch(() => undefined);
+      throw e;
+    }
+  }
 
   const client = {
-    async $transaction<T>(fn: (tx: TransactionClient) => Promise<T>): Promise<T> {
-      await ready();
-      await adapter.execute("BEGIN", []);
-      try {
-        const tx = new Proxy({} as TransactionClient, {
-          get: (_t, prop) =>
-            typeof prop === "string" ? delegate(prop, (s, p) => adapter.execute(s, p)) : undefined,
-        });
-        const out = await fn(tx);
-        await adapter.execute("COMMIT", []);
-        return out;
-      } catch (e) {
-        await adapter.execute("ROLLBACK", []).catch(() => undefined);
-        throw e;
-      }
+    $transaction<T>(fn: (tx: TransactionClient<M>) => Promise<T>): Promise<T> {
+      return withLock(() => transaction(fn));
     },
     /** Raw parameterized SQL escape hatch. */
-    async $execute(sql: string, params: unknown[] = []): Promise<unknown> {
-      return run(sql, params);
+    async $execute(sql: string, params: readonly unknown[] = []): Promise<unknown> {
+      return run(sql, [...params]);
     },
-    async $disconnect(): Promise<void> {
-      if (connecting) await adapter.disconnect();
-      connecting = null;
+    $disconnect(): Promise<void> {
+      return withLock(async () => {
+        if (connecting) await adapter.disconnect();
+        connecting = null;
+      });
     },
   };
 
-  return new Proxy(client as unknown as DatabaseClient, {
+  return new Proxy(client as unknown as DatabaseClient<M>, {
     get(target, prop, receiver) {
       if (typeof prop === "symbol" || prop in target) return Reflect.get(target, prop, receiver);
       return delegate(String(prop), run);

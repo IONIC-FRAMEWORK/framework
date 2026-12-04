@@ -10,6 +10,8 @@ export type {
   ModelDelegate,
   TransactionClient,
   DatabaseClient,
+  DatabaseClientBase,
+  ModelMap,
   PoolOptions,
   DatabaseOptions,
   DatabaseConfig,

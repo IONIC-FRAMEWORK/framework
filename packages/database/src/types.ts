@@ -24,23 +24,31 @@ export interface ModelDelegate<T = Record<string, unknown>> {
   count(options?: FindOptions): Promise<number>;
 }
 
-export interface TransactionClient {
-  readonly [model: string]: ModelDelegate;
+/** Map of model (table) name → row type, e.g. `{ note: Note; user: User }`. */
+export type ModelMap = Record<string, object>;
+
+type Delegates<M extends ModelMap> = {
+  readonly [K in keyof M]: ModelDelegate<M[K] & Record<string, unknown>>;
+};
+
+/** Models available inside `$transaction` (no nested `$` helpers). */
+export type TransactionClient<M extends ModelMap = Record<string, Record<string, unknown>>> =
+  Delegates<M>;
+
+export interface DatabaseClientBase<M extends ModelMap = Record<string, Record<string, unknown>>> {
+  /** Run `fn` in BEGIN/COMMIT; ROLLBACK if it throws. Other queries wait until it finishes. */
+  $transaction<T>(fn: (tx: TransactionClient<M>) => Promise<T>): Promise<T>;
+  /** Parameterized raw SQL. Never concatenate user input into `sql`. */
+  $execute(sql: string, params?: readonly unknown[]): Promise<unknown>;
+  $disconnect(): Promise<void>;
 }
 
 /**
- * Typed database client surface.
- * Index signature allows `db.user`, `db.post`, … until schema codegen lands.
- * `$transaction` is included in the union so it coexists with the index.
+ * Database client. Pass a model map for precise types:
+ * `createDatabase<{ note: Note }>(...)` → `db.note.find()` returns `Note[]`.
  */
-export type DatabaseClient = {
-  /**
-   * TODO(Phase 8): run work inside a single transaction.
-   */
-  $transaction<T>(fn: (tx: TransactionClient) => Promise<T>): Promise<T>;
-  readonly [model: string]:
-    ModelDelegate | (<T>(fn: (tx: TransactionClient) => Promise<T>) => Promise<T>);
-};
+export type DatabaseClient<M extends ModelMap = Record<string, Record<string, unknown>>> =
+  DatabaseClientBase<M> & Delegates<M>;
 
 export interface PoolOptions {
   readonly min?: number;
