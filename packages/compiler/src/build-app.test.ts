@@ -1,5 +1,5 @@
 import { describe, expect, it, afterEach } from "vitest";
-import { mkdirSync, writeFileSync, rmSync, existsSync, readFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, rmSync, existsSync, readFileSync, mkdtempSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { buildApp } from "./build-app.js";
@@ -15,7 +15,7 @@ afterEach(() => {
 
 describe("buildApp", () => {
   it("emits routes, server entry, and manifest", async () => {
-    const root = join(tmpdir(), `ionic-build-${Date.now()}`);
+    const root = mkdtempSync(join(tmpdir(), "ionic-build-"));
     const appDir = join(root, "app");
     mkdirSync(appDir, { recursive: true });
     dirs.push(root);

@@ -55,3 +55,13 @@ describe("matchRoutes", () => {
     expect(matchRoutes(routes, "/users")).toBeNull();
   });
 });
+
+describe("splitPathname ReDoS regression", () => {
+  it("handles long slash runs in linear time with identical results", () => {
+    expect(splitPathname("//a///b//")).toEqual(["a", "b"]);
+    const evil = "/" + "/".repeat(16000) + "x";
+    const t = performance.now();
+    expect(splitPathname(evil)).toEqual(["x"]);
+    expect(performance.now() - t).toBeLessThan(20);
+  });
+});

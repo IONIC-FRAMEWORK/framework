@@ -1,5 +1,5 @@
 import { describe, expect, it, afterEach } from "vitest";
-import { mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdirSync, writeFileSync, rmSync, mkdtempSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { h } from "@ionicfw/runtime";
@@ -15,7 +15,7 @@ afterEach(() => {
 
 describe("createServer + createAppHandler", () => {
   it("serves matched route as HTML on /", async () => {
-    const root = join(tmpdir(), `ionic-http-${Date.now()}`);
+    const root = mkdtempSync(join(tmpdir(), "ionic-http-"));
     const appDir = join(root, "app");
     mkdirSync(appDir, { recursive: true });
     dirs.push(root);

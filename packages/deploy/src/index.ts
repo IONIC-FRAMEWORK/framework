@@ -7,7 +7,7 @@
  * All other targets are listed in `PLANNED_TARGETS` and throw `IONIC_NOT_IMPLEMENTED`.
  */
 
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { IonicError, notImplemented } from "@ionicfw/shared";
 
@@ -51,7 +51,9 @@ function safeName(name: string): string {
   const cleaned = name
     .toLowerCase()
     .replace(/[^a-z0-9_-]/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .split("-")
+    .filter(Boolean)
+    .join("-"); // trims/collapses dashes without a backtracking regex
   return cleaned || "ionic-app";
 }
 
@@ -127,14 +129,19 @@ WantedBy=multi-user.target
 
 function writeSafe(projectDir: string, rel: string, content: string, force: boolean): string {
   const full = join(projectDir, rel);
-  if (existsSync(full) && !force) {
-    throw new IonicError(
-      "IONIC_DEPLOY_EXISTS",
-      `${rel} already exists. Pass force: true (CLI: --force) to overwrite.`,
-    );
-  }
   mkdirSync(dirname(full), { recursive: true });
-  writeFileSync(full, content, "utf8");
+  try {
+    // "wx" fails atomically if the file exists (no exists-then-write race).
+    writeFileSync(full, content, { encoding: "utf8", flag: force ? "w" : "wx" });
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "EEXIST") {
+      throw new IonicError(
+        "IONIC_DEPLOY_EXISTS",
+        `${rel} already exists. Pass force: true (CLI: --force) to overwrite.`,
+      );
+    }
+    throw err;
+  }
   return rel;
 }
 

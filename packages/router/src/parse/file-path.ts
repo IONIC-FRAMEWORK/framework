@@ -83,7 +83,9 @@ export function parseSegmentToken(token: string): PathSegment | null {
  * e.g. "/users/:id" or "/docs/*slug"
  */
 export function parsePattern(pattern: string): PathSegment[] {
-  const clean = pattern.replace(/\/+$/, "") || "/";
+  let end = pattern.length;
+  while (end > 0 && pattern.charCodeAt(end - 1) === 47 /* "/" */) end--; // linear; no regex backtracking
+  const clean = pattern.slice(0, end) || "/";
   if (clean === "/") return [];
   const parts = clean.replace(/^\//, "").split("/");
   const segments: PathSegment[] = [];

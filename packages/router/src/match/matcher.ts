@@ -68,7 +68,9 @@ function matchSegments(
 export function splitPathname(pathname: string): string[] {
   const clean = pathname.split("?")[0]!.split("#")[0]!;
   if (clean === "/" || clean === "") return [];
-  return clean.replace(/\/+$/, "").replace(/^\/+/, "").split("/").filter(Boolean);
+  // split + filter already drops leading/trailing/duplicate slashes. Avoid /\/+$/ here:
+  // it backtracks quadratically on long slash runs in attacker-controlled URLs (ReDoS).
+  return clean.split("/").filter(Boolean);
 }
 
 /**
